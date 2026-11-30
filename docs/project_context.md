@@ -115,7 +115,7 @@ Last updated: 2026-11-29.
 - **EdAcc audio is 32 kHz**; `edacc_data.py` resamples to 16 kHz for Whisper (without it, transcripts are garbage).
 - Dropped from train/eval: 123 `IGNORE_TIME_SEGMENT_IN_SCORING` segments and clips > 30 s. Tags like `<LAUGH>` (1,668), `<DTMF>`, `<OVERLAP>` are stripped from references; WER uses Whisper's English normalizer on both sides.
 - Group DRO = Sagawa's online algorithm (η = 0.01, no group adjustment by default). Early stopping on teacher-forced **val loss**: worst-group for DRO, average for ERM.
-  - ⚠ **Open design question:** val groups for early stopping follow the training grouping (clusters for condition 3, random for 4), so conditions 3–4 never see true labels. Using true-label worst-group selection for all conditions is the alternative; decide before the Dec 7 runs.
+  - **Decided 2026-11-29:** early stopping uses each run's *own* grouping (true for condition 2, clusters for 3, random for 4), so conditions 3–4 never see accent labels, matching the label-free claim. Rejected alternative: true-group selection for every condition (equal yardstick, but condition 3 would then use accent labels to pick its checkpoint; Sagawa's setup assumes val group labels). Optional extra if time: one condition-3 run selected on true groups, to show how much selection with labels would help.
 - Clusters are fit on train speakers only; val/test speakers go to the nearest centroid. Also report ARI vs. **sex** (speaker embeddings encode it strongly). NMI rises with k on its own, so lean on ARI.
 - Windows: speechbrain needs `LocalStrategy.COPY` (no symlink privilege). torchaudio has no 2.12 wheel yet; 2.11.1 works with torch 2.12 here.
 
