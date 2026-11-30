@@ -63,7 +63,19 @@ python src/make_split.py       # -> metadata/split.json (train/val/test speakers
 
 True-label groups are defined in [metadata/label_groups.json](metadata/label_groups.json): typo fixes for the raw L1 labels, then a mapping of each L1 to one of 10 broad groups.
 
-Later stages (embedding extraction, clustering, fine-tuning and evaluation) will be added under `src/` as the project progresses.
+Experiments (run on a GPU machine; the first run downloads EdAcc, ~7 GB):
+
+```bash
+python src/evaluate.py --zero-shot --split test            # zero-shot Whisper-base, per-group WER
+python src/cluster.py                                       # ECAPA + k-means -> metadata/groups_cluster.json, groups_random.json
+python src/train.py --method erm --seed 0                   # 1. ERM
+python src/train.py --method dro --groups true --seed 0     # 2. Group DRO + true groups
+python src/train.py --method dro --groups cluster --seed 0  # 3. Group DRO + clusters
+python src/train.py --method dro --groups random --seed 0   # 4. Group DRO + random groups
+python src/evaluate.py --checkpoint checkpoints/erm_seed0 --split test
+```
+
+Results go to `outputs/` and checkpoints to `checkpoints/` (both gitignored). Every script accepts `--streaming` plus a size cap (`--max-utts` / `--max-rows`) for quick CPU tests that don't download the dataset.
 
 ## Repository layout
 
@@ -71,6 +83,10 @@ Later stages (embedding extraction, clustering, fine-tuning and evaluation) will
 src/data_stats.py      dataset loading + summary statistics
 src/build_metadata.py  EdAcc per-speaker table (labels, utterance/word counts)
 src/make_split.py      speaker-level train/val/test split, stratified by group
+src/edacc_data.py      shared loading: split filtering, 32->16 kHz resampling, text cleanup
+src/train.py           Whisper-base fine-tuning, ERM or Group DRO, early stopping
+src/evaluate.py        per-group / per-L1 WER with speaker-bootstrap CIs
+src/cluster.py         ECAPA speaker embeddings, k-means, ARI/NMI, random groups
 metadata/              committed speaker table, label -> group mapping, split
 docs/                  proposal, plan, context log, citations, study notes
 requirements.txt

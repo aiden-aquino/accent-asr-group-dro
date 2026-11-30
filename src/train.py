@@ -1,0 +1,277 @@
+"""Fine-tune Whisper-base on EdAcc train speakers with ERM or Group DRO.
+
+  --method erm   minimize the average per-utterance loss
+  --method dro   online Group DRO (Sagawa et al. 2020, Algorithm 1): keep a
+                 weight q_g per group; after each batch, q_g *= exp(eta * loss_g)
+                 and renormalize; train on sum_g q_g * loss_g. Optional group
+                 adjustment C / sqrt(n_g) (--dro-adj), off by default.
+
+  --groups true|cluster|random   which grouping DRO uses (true = split.json,
+                 cluster/random = metadata/groups_<kind>.json from cluster.py)
+
+Early stopping (our main regularizer, per Sagawa): every --eval-every steps,
+compute teacher-forced loss on the val speakers, grouped the same way as
+training; keep the checkpoint with the best --select metric (worst-group
+val loss for DRO, average val loss for ERM by default); stop after
+--patience evaluations without improvement.
+
+Examples (GPU machine):
+  python src/train.py --method erm --seed 0
+  python src/train.py --method dro --groups true --seed 0
+CPU smoke test:
+  python src/train.py --method dro --streaming --max-utts 16 --val-max-utts 8 --max-steps 4 --eval-every 2 --batch-size 4
+"""
+
+import argparse
+import json
+import math
+import random
+import time
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+
+import edacc_data as ed
+
+BASE_MODEL = "openai/whisper-base"
+MAX_LABEL_TOKENS = 448
+
+
+class Collator:
+    def __init__(self, processor, group_index):
+        self.fe = processor.feature_extractor
+        self.tok = processor.tokenizer
+        self.group_index = group_index
+        self.start_id = self.tok.convert_tokens_to_ids("<|startoftranscript|>")
+
+    def __call__(self, batch):
+        import torch
+        feats = self.fe([b["audio"] for b in batch], sampling_rate=ed.TARGET_SR,
+                        return_tensors="pt").input_features
+        ids = [self.tok(b["text"]).input_ids[:MAX_LABEL_TOKENS] for b in batch]
+        width = max(len(x) for x in ids)
+        labels = torch.full((len(ids), width), -100, dtype=torch.long)
+        for i, x in enumerate(ids):
+            labels[i, :len(x)] = torch.tensor(x)
+        # The model prepends <|startoftranscript|> itself when shifting labels.
+        if (labels[:, 0] == self.start_id).all():
+            labels = labels[:, 1:]
+        groups = torch.tensor([self.group_index[b["group"]] for b in batch])
+        return feats, labels, groups
+
+
+class Grouped:
+    """Wrap EdAccUtterances and attach each item's group label."""
+
+    def __init__(self, items, group_of):
+        self.items, self.group_of = items, group_of
+        self.spk = items.speakers()
+
+    def __len__(self):
+        return len(self.items)
+
+    def __getitem__(self, i):
+        ex = dict(self.items[i])
+        ex["group"] = self.group_of[ex["speaker"]]
+        return ex
+
+    def group_counts(self):
+        return Counter(self.group_of[s] for s in self.spk)
+
+
+def per_example_loss(model, feats, labels):
+    import torch.nn.functional as F
+    logits = model(input_features=feats, labels=labels).logits
+    tok = F.cross_entropy(logits.float().transpose(1, 2), labels,
+                          ignore_index=-100, reduction="none")
+    mask = (labels != -100).float()
+    return (tok * mask).sum(1) / mask.sum(1).clamp(min=1)
+
+
+def group_means(losses, groups, n_groups):
+    import torch
+    sums = torch.zeros(n_groups, device=losses.device).index_add(0, groups, losses)
+    counts = torch.zeros(n_groups, device=losses.device).index_add(
+        0, groups, torch.ones_like(losses))
+    return sums / counts.clamp(min=1), counts
+
+
+def evaluate_loss(model, loader, n_groups, dev, amp):
+    import torch
+    model.eval()
+    sums = torch.zeros(n_groups, device=dev)
+    counts = torch.zeros(n_groups, device=dev)
+    with torch.no_grad():
+        for feats, labels, groups in loader:
+            feats, labels, groups = feats.to(dev), labels.to(dev), groups.to(dev)
+            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                losses = per_example_loss(model, feats, labels)
+            sums.index_add_(0, groups, losses.float())
+            counts.index_add_(0, groups, torch.ones_like(losses, dtype=torch.float))
+    model.train()
+    per_group = (sums / counts.clamp(min=1)).tolist()
+    present = counts > 0
+    return {"avg": float(sums.sum() / counts.sum()),
+            "worst": float((sums / counts.clamp(min=1))[present].max()),
+            "per_group": per_group}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--method", choices=["erm", "dro"], required=True)
+    ap.add_argument("--groups", choices=["true", "cluster", "random"], default="true")
+    ap.add_argument("--groups-file", help="override metadata/groups_<kind>.json")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--name", help="run name (default: <method>_<groups>_seed<seed>)")
+    ap.add_argument("--lr", type=float, default=1e-5)
+    ap.add_argument("--weight-decay", type=float, default=0.01)
+    ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--max-steps", type=int, default=4000)
+    ap.add_argument("--warmup", type=int, default=200)
+    ap.add_argument("--eval-every", type=int, default=250)
+    ap.add_argument("--patience", type=int, default=4)
+    ap.add_argument("--select", choices=["avg", "worst"],
+                    help="early-stopping metric (default: worst for dro, avg for erm)")
+    ap.add_argument("--eta", type=float, default=0.01, help="Group DRO step size")
+    ap.add_argument("--dro-adj", type=float, default=0.0, help="group adjustment C")
+    ap.add_argument("--val-max-utts-per-speaker", type=int, default=40)
+    ap.add_argument("--streaming", action="store_true")
+    ap.add_argument("--max-utts", type=int, help="cap on train utterances (smoke tests)")
+    ap.add_argument("--val-max-utts", type=int)
+    ap.add_argument("--workers", type=int, default=2)
+    args = ap.parse_args()
+    select = args.select or ("worst" if args.method == "dro" else "avg")
+    name = args.name or (f"{args.method}_seed{args.seed}" if args.method == "erm"
+                         else f"{args.method}_{args.groups}_seed{args.seed}")
+
+    import torch
+    from torch.utils.data import DataLoader
+    from transformers import (WhisperForConditionalGeneration, WhisperProcessor,
+                              get_linear_schedule_with_warmup)
+
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    dev = ed.device()
+    amp = dev == "cuda"
+
+    split = ed.load_split()
+    group_of = ed.load_groups(args.groups, split, args.groups_file)
+    group_names = sorted({group_of[s] for s in split["train"]})
+    group_index = {g: i for i, g in enumerate(group_names)}
+    G = len(group_names)
+    missing = [s for s in split["train"] + split["val"] if group_of.get(s) not in group_index]
+    if missing:
+        raise SystemExit(f"{len(missing)} train/val speakers have no usable group, e.g. {missing[:3]}")
+
+    print(f"[{name}] loading data ({'streaming' if args.streaming else 'local'}) on {dev}")
+    train = Grouped(ed.EdAccUtterances(split["train"], streaming=args.streaming,
+                                       max_utts=args.max_utts, seed=args.seed), group_of)
+    val = Grouped(ed.EdAccUtterances(split["val"], streaming=args.streaming,
+                                     max_utts=args.val_max_utts, seed=args.seed,
+                                     max_utts_per_speaker=args.val_max_utts_per_speaker),
+                  group_of)
+    n_g = train.group_counts()
+    print(f"train {len(train)} utts, val {len(val)} utts, {G} groups")
+    for g in group_names:
+        print(f"  {g:<32}{n_g.get(g, 0):>6} train utts")
+
+    processor = WhisperProcessor.from_pretrained(BASE_MODEL)
+    processor.tokenizer.set_prefix_tokens(language="english", task="transcribe",
+                                          predict_timestamps=False)
+    model = WhisperForConditionalGeneration.from_pretrained(BASE_MODEL).to(dev)
+    model.generation_config.language = "en"
+    model.generation_config.task = "transcribe"
+    model.config.forced_decoder_ids = None
+    model.train()
+
+    collate = Collator(processor, group_index)
+    gen = torch.Generator().manual_seed(args.seed)
+    workers = 0 if args.streaming else args.workers
+    train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=True,
+                              collate_fn=collate, num_workers=workers, generator=gen,
+                              drop_last=len(train) > args.batch_size,
+                              persistent_workers=workers > 0)
+    val_loader = DataLoader(val, batch_size=args.batch_size, shuffle=False,
+                            collate_fn=collate, num_workers=workers)
+
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    sched = get_linear_schedule_with_warmup(opt, min(args.warmup, args.max_steps // 10 or 1),
+                                            args.max_steps)
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
+
+    q = torch.ones(G, device=dev) / G
+    adj = torch.tensor([args.dro_adj / math.sqrt(max(n_g.get(g, 1), 1)) for g in group_names],
+                       device=dev)
+
+    out_dir = ed.ROOT / "checkpoints" / name
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log = {"args": vars(args), "select": select, "groups": group_names, "history": []}
+    best, bad_evals, step, t0 = float("inf"), 0, 0, time.time()
+    running = []
+
+    done = False
+    while not done:
+        for feats, labels, groups in train_loader:
+            feats, labels, groups = feats.to(dev), labels.to(dev), groups.to(dev)
+            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                losses = per_example_loss(model, feats, labels)
+            if args.method == "dro":
+                g_loss, counts = group_means(losses, groups, G)
+                present = counts > 0
+                with torch.no_grad():
+                    q = q * torch.exp(args.eta * (g_loss + adj) * present)
+                    q = q / q.sum()
+                loss = (q * g_loss * present).sum()
+            else:
+                loss = losses.mean()
+
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            scaler.step(opt)
+            scaler.update()
+            sched.step()
+            step += 1
+            running.append(float(losses.detach().mean()))
+
+            if step % 50 == 0 or step == args.max_steps:
+                print(f"step {step} loss {np.mean(running):.3f} ({time.time() - t0:.0f}s)")
+                running = []
+
+            if step % args.eval_every == 0 or step == args.max_steps:
+                v = evaluate_loss(model, val_loader, G, dev, amp)
+                entry = {"step": step, "val_avg": v["avg"], "val_worst": v["worst"],
+                         "val_per_group": dict(zip(group_names, v["per_group"])),
+                         "q": dict(zip(group_names, q.tolist()))}
+                log["history"].append(entry)
+                metric = v[select]
+                improved = metric < best
+                print(f"  eval step {step}: val avg {v['avg']:.3f} worst {v['worst']:.3f}"
+                      f"{'  * best' if improved else ''}")
+                if args.method == "dro":
+                    top = sorted(entry["q"].items(), key=lambda kv: -kv[1])[:3]
+                    print("  q top:", ", ".join(f"{g} {w:.3f}" for g, w in top))
+                if improved:
+                    best, bad_evals = metric, 0
+                    log["best_step"] = step
+                    model.save_pretrained(out_dir)
+                    processor.save_pretrained(out_dir)
+                else:
+                    bad_evals += 1
+                (out_dir / "train_log.json").write_text(json.dumps(log, indent=2), encoding="utf-8")
+                if bad_evals >= args.patience:
+                    print(f"early stop: no improvement in {args.patience} evals")
+                    done = True
+            if done or step >= args.max_steps:
+                done = True
+                break
+
+    print(f"best step {log.get('best_step')} ({select} val loss {best:.3f}); saved to {out_dir}")
+
+
+if __name__ == "__main__":
+    main()

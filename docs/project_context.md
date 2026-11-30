@@ -111,6 +111,14 @@ Last updated: 2026-11-29.
 - [ ] Finish the Veliche & Fung, Radford, Swain summaries
 - [ ] Decide on van Zee as an 8th paper
 
+## Pipeline notes (scripts written 2026-11-29, CPU smoke-tested only)
+- **EdAcc audio is 32 kHz**; `edacc_data.py` resamples to 16 kHz for Whisper (without it, transcripts are garbage).
+- Dropped from train/eval: 123 `IGNORE_TIME_SEGMENT_IN_SCORING` segments and clips > 30 s. Tags like `<LAUGH>` (1,668), `<DTMF>`, `<OVERLAP>` are stripped from references; WER uses Whisper's English normalizer on both sides.
+- Group DRO = Sagawa's online algorithm (η = 0.01, no group adjustment by default). Early stopping on teacher-forced **val loss**: worst-group for DRO, average for ERM.
+  - ⚠ **Open design question:** val groups for early stopping follow the training grouping (clusters for condition 3, random for 4), so conditions 3–4 never see true labels. Using true-label worst-group selection for all conditions is the alternative; decide before the Dec 7 runs.
+- Clusters are fit on train speakers only; val/test speakers go to the nearest centroid. Also report ARI vs. **sex** (speaker embeddings encode it strongly). NMI rises with k on its own, so lean on ARI.
+- Windows: speechbrain needs `LocalStrategy.COPY` (no symlink privilege). torchaudio has no 2.12 wheel yet; 2.11.1 works with torch 2.12 here.
+
 ## Environment notes
 - Local Python: conda env `env445` (`C:\Users\aaqui\miniconda3\envs\env445\python.exe`).
 - Installing `datasets` upgraded `huggingface-hub` to 2.x, which broke `transformers` 5.x. Fixed by pinning `huggingface-hub<2.0` (now in requirements.txt).
