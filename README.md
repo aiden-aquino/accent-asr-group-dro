@@ -73,6 +73,7 @@ python src/train.py --method dro --groups true --seed 0     # 2. Group DRO + tru
 python src/train.py --method dro --groups cluster --seed 0  # 3. Group DRO + clusters
 python src/train.py --method dro --groups random --seed 0   # 4. Group DRO + random groups
 python src/evaluate.py --checkpoint checkpoints/erm_seed0 --split test
+python src/make_figures.py --runs zeroshot erm_seed0 dro_true_seed0 --labels "Zero-shot" "ERM" "Group DRO (true)"
 ```
 
 Results go to `outputs/` and checkpoints to `checkpoints/` (both gitignored). Every script accepts `--streaming` plus a size cap (`--max-utts` / `--max-rows`) for quick CPU tests that don't download the dataset.
@@ -87,6 +88,7 @@ src/edacc_data.py      shared loading: split filtering, 32->16 kHz resampling, t
 src/train.py           Whisper-base fine-tuning, ERM or Group DRO, early stopping
 src/evaluate.py        per-group / per-L1 WER with speaker-bootstrap CIs
 src/cluster.py         ECAPA speaker embeddings, k-means, ARI/NMI, random groups
+src/make_figures.py    per-group WER chart, cluster-vs-group heatmap, summary table
 metadata/              committed speaker table, label -> group mapping, split
 docs/                  proposal, plan, context log, citations, study notes
 requirements.txt
