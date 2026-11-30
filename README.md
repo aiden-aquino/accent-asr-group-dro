@@ -54,12 +54,24 @@ python src/data_stats.py --source l2arctic --data-dir data/l2arctic
 python src/data_stats.py --source edacc --max-rows 2000   # works without the L2-ARCTIC download
 ```
 
+Build the EdAcc speaker table and the fixed speaker split. This streams only the text and label columns, so no audio is downloaded. The outputs in `metadata/` are committed, so every machine uses the same split.
+
+```bash
+python src/build_metadata.py   # -> metadata/speakers.csv (one row per speaker)
+python src/make_split.py       # -> metadata/split.json (train/val/test speakers + group per speaker)
+```
+
+True-label groups are defined in [metadata/label_groups.json](metadata/label_groups.json): typo fixes for the raw L1 labels, then a mapping of each L1 to one of 10 broad groups.
+
 Later stages (embedding extraction, clustering, fine-tuning and evaluation) will be added under `src/` as the project progresses.
 
 ## Repository layout
 
 ```
 src/data_stats.py      dataset loading + summary statistics
+src/build_metadata.py  EdAcc per-speaker table (labels, utterance/word counts)
+src/make_split.py      speaker-level train/val/test split, stratified by group
+metadata/              committed speaker table, label -> group mapping, split
 docs/                  proposal, plan, context log, citations, study notes
 requirements.txt
 CLAUDE.md              instructions for AI coding assistants

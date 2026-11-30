@@ -1,0 +1,123 @@
+speaker,hf_split,l1,accent,raw_accent,gender,n_utts,n_words,est_minutes
+EDACC-C01-A,validation,Maltese,Italian,Italian,male,101,1809,12.06
+EDACC-C01-B,validation,Italian,Italian,Italian,female,100,1109,7.39
+EDACC-C02-A,test,Lithuanian,Eastern European,International,male,75,1083,7.22
+EDACC-C02-B,test,Bulgarian,Mainstream US English,American,female,72,927,6.18
+EDACC-C03-A,validation,Korean,Mainstream US English,American,female,56,1164,7.76
+EDACC-C03-B,validation,Southern British English,Southern British English,English,female,55,1132,7.55
+EDACC-C04-A,validation,Spanish,Latin American,Latin American,female,84,1365,9.1
+EDACC-C04-B,validation,Mandarin,Southern British English,British,female,84,1118,7.45
+EDACC-C05-A,test,Romanian,Romanian,Romanian,female,272,2461,16.41
+EDACC-C05-B,test,Indian English,Indian English,Standard Indian English,female,270,3963,26.42
+EDACC-C06-A,validation,Southern British English,Southern British English,English,male,86,1743,11.62
+EDACC-C06-B,validation,Mainstream US English,Mainstream US English,Trans-Atlantic,male,87,1110,7.4
+EDACC-C07-A,validation,Mainstream US English,Mainstream US English,Slightly American,male,132,1942,12.95
+EDACC-C07-B,validation,Polish,European,European,female,130,1293,8.62
+EDACC-C08-A,test,Scottish English,Scottish English,Scottish (Fife),male,101,1672,11.15
+EDACC-C08-B,test,Scottish English,Scottish English,English with Scottish inflections,male,99,741,4.94
+EDACC-C09-A,validation,Indian English,Indian English,Indian,female,187,1322,8.81
+EDACC-C09-B,validation,Indian English,Indian English,Indian,female,186,2187,14.58
+EDACC-C10-A,test,Sinhalese,Don't know,Asian,female,47,408,2.72
+EDACC-C10-B,test,Sinhalese,Don't know,NA,male,48,1005,6.7
+EDACC-C11-A,validation,German,German,German,female,73,1375,9.17
+EDACC-C11-B,validation,Southern British English,Southern British English,South London,female,72,1704,11.36
+EDACC-C13-A,validation,Polish,European,International,male,99,1773,11.82
+EDACC-C13-B,validation,Dutch,Dutch,Dutch,male,98,1301,8.67
+EDACC-C14-A,validation,Mainstream US English,Mainstream US English,Mostly West Coast American with some Australian Intonation,female,138,1284,8.56
+EDACC-C14-B,validation,Japanese,Japanese,Japanese,female,137,1433,9.55
+EDACC-C16-A,validation,Mandarin,Chinese,Chinese,female,225,1796,11.97
+EDACC-C16-B,validation,Mandarin,Chinese,Chinese,female,222,1457,9.71
+EDACC-C17-A,validation,Icelandic,Mainstream US English,American,male,102,2138,14.25
+EDACC-C17-B,validation,Southern British English,Southern British English,Generic middle class white person,demiboy,107,3527,23.51
+EDACC-C18-A,validation,French,French,NA,male,28,1094,7.29
+EDACC-C18-B,validation,French,French,French,male,27,907,6.05
+EDACC-C19-A,test,Mandarin,Chinese,"Chinese accent or mixed accent(US, UK, China..) perhaps",male,43,1847,12.31
+EDACC-C19-B,test,Mainstream US English,Mainstream US English,American accent,female,43,942,6.28
+EDACC-C20-A,test,Catalan,Catalan,Catalan,female,83,2039,13.59
+EDACC-C20-B,test,Catalan,Mainstream US English,"American, I guess.",male,81,2700,18.0
+EDACC-C21-A,test,Catalan,Spanish,Spanish American,male,93,1632,10.88
+EDACC-C21-B,test,Spanish,Spanish,Spanish,female,95,1649,10.99
+EDACC-C22-A,validation,Bulgarian,Mainstream US English,"Standard American,Scottish",female,216,2083,13.89
+EDACC-C22-B,validation,Bulgarian,Bulgarian,Bulgarian,male,215,1470,9.8
+EDACC-C23-A,validation,Catalan,Spanish,Spanish,female,297,4041,26.94
+EDACC-C23-B,validation,Catalan,Catalan,Catalan,male,301,6066,40.44
+EDACC-C24-A,validation,Russian,Don't know,,male,287,3628,24.19
+EDACC-C24-B,validation,Polish,Don't know,,female,299,3320,22.13
+EDACC-C25-A,test,Bulgarian,Bulgarian,Bulgarian,male,12,1108,7.39
+EDACC-C25-B,test,Bulgarian,Bulgarian,Bulgarian,female,11,760,5.07
+EDACC-C26-A,test,Spanish,Latin American,Latin,female,44,1129,7.53
+EDACC-C26-B,test,Spanish,Latin American,Latín American,male,44,1209,8.06
+EDACC-C27-A,test,French,French,French,female,77,1478,9.85
+EDACC-C27-B,test,Spanish (Mexican),Spanish,Mexican,male,78,899,5.99
+EDACC-C28-A,test,Filipino,European,European,male,67,1414,9.43
+EDACC-C28-B,test,Tagalog,Mainstream US English,North American,female,65,1416,9.44
+EDACC-C29-A,test,Nigerian English,Nigerian English,Afrian,female,551,8597,57.31
+EDACC-C29-B,test,Nigerian English,Nigerian English,Nigerian,male,552,10462,69.75
+EDACC-C30-A,validation,Romanian,Eastern European,East-European,female,434,3855,25.7
+EDACC-C30-B,validation,Romanian,Eastern European,Eastern European,male,428,5430,36.2
+EDACC-C31-A,test,Urdu,Mainstream US English,American,male,134,6291,41.94
+EDACC-C31-B,test,Urdu,Mainstream US English,American,male,140,1733,11.55
+EDACC-C32-A,validation,Southern British English,Southern British English,Southern London,female,245,3254,21.69
+EDACC-C32-B,validation,Southern British English,Southern British English,Southern London,male,245,2131,14.21
+EDACC-C33-A,validation,Southern British English,Southern British English,British,male,252,4561,30.41
+EDACC-C33-B,validation,Montenegrin,Mainstream US English,American with a slight accent,female,252,2687,17.91
+EDACC-C34-A,test,Indian English,Indian English,Indian / Pakistani accent,male,11,3423,22.82
+EDACC-C34-B,test,Mainstream US English,Mainstream US English,Pakistani/American,female,10,479,3.19
+EDACC-C35-A,test,Kenyan English,Kenyan English,African accent,female,583,5285,35.23
+EDACC-C35-B,test,Kenyan English,Kenyan English,Kenyan,male,574,10419,69.46
+EDACC-C36-A,test,Hindi,Indian English,Indian,female,350,4836,32.24
+EDACC-C36-B,test,Ghanain English,Ghanain English,Ghanaian,female,357,4504,30.03
+EDACC-C37-A,test,Spanish,Spanish,Spanish,male,305,4009,26.73
+EDACC-C37-B,test,Spanish,Spanish,Spanish accent,male,308,3704,24.69
+EDACC-C38-A,test,Lithuanian,Lithuanian,Lithuanian,male,290,5384,35.89
+EDACC-C38-B,test,Lithuanian,Lithuanian,Lithuanian (eastern European),male,288,4499,29.99
+EDACC-C39-A,validation,English,Indonesian English,Indonesian,male,161,2117,14.11
+EDACC-C39-B,validation,Bahasa,Indonesian English,Indonesian,female,163,1001,6.67
+EDACC-C40-A,validation,Arabic,Egyptian,Egyptian,male,235,6581,43.87
+EDACC-C40-B,validation,Arabic,Egyptian,Egyptian,male,234,3029,20.19
+EDACC-C41-A,test,Nigerian English,Nigerian English,Nigerian,female,100,2458,16.39
+EDACC-C41-B,test,Southern British English,Southern British English,British,male,102,1622,10.81
+EDACC-C42-A,test,Mandarin,Chinese,Chinese,female,89,1493,9.95
+EDACC-C42-B,test,Southern British English,Southern British English,Neutral,male,79,1126,7.51
+EDACC-C43-A,validation,South African English,South African English,South African English,male,123,2697,17.98
+EDACC-C43-B,validation,South African English,South African English,English,female,123,1868,12.45
+EDACC-C44-A,validation,Macedonian,Southern British English,Neutral accent,female,44,1719,11.46
+EDACC-C44-B,validation,Macedonian,Italian,"Neutral English, Italian",female,43,2329,15.53
+EDACC-C45-A,test,Nigerian English,Nigerian English,Fluent,male,76,4337,28.91
+EDACC-C45-B,test,Nigerian English,Nigerian English,Fluent,male,77,854,5.69
+EDACC-C46-A,validation,Scottish English,Scottish English,Glaswegian (not slang),female,124,4666,31.11
+EDACC-C46-B,validation,Scottish English,Scottish English,Glaswegian,male,124,3429,22.86
+EDACC-C47-A,test,Irish English,Irish English,Irish,female,112,1524,10.16
+EDACC-C47-B,test,Irish English,Irish English,Irish,female,113,3403,22.69
+EDACC-C48-A,test,Jamaican English,Jamaican English,Jamaican,female,44,1622,10.81
+EDACC-C48-B,test,Jamaican English,Jamaican English,Jamaican,female,45,2021,13.47
+EDACC-C49-A,validation,Jamaican English,Jamaican English,Jamaican,female,147,2680,17.87
+EDACC-C49-B,validation,Jamaican English,Jamaican English,Jamaican accent,female,148,1338,8.92
+EDACC-C50-A,validation,Irish English,Irish English,Irish/ Dublin,male,263,4245,28.3
+EDACC-C50-B,validation,Irish English,Irish English,South Dublin Irish,male,262,5600,37.33
+EDACC-C52-A,test,Jamaican English,Jamaican English,Fluent,male,184,1799,11.99
+EDACC-C52-B,test,Jamaican English,Jamaican English,Fluent,male,185,1572,10.48
+EDACC-C53-A,validation,Italian,Italian,italian mixed with American and British English,female,121,2447,16.31
+EDACC-C53-B,validation,Italian,Italian,Italian mixed with American accent,female,122,2490,16.6
+EDACC-C54-A,validation,Italian,Italian,Italian,female,115,3702,24.68
+EDACC-C54-B,validation,Spanish,Mainstream US English,American-ish,male,113,1545,10.3
+EDACC-C55-A,validation,Spanish,Latin,South American,female,98,1942,12.95
+EDACC-C55-B,validation,Portoguese,Brazilian,Brazilian accent,male,96,1957,13.05
+EDACC-C57-A,test,Italian,Italian,italian,female,275,4206,28.04
+EDACC-C57-B,test,Hebrew,Israeli,Israeli,male,267,5047,33.65
+EDACC-C58-A,validation,Vietnamese,Vietnamese,Vietnamese accent,male,92,3117,20.78
+EDACC-C58-B,validation,Vietnamese,Vietnamese,Vietnamese,male,93,1303,8.69
+EDACC-C59-A,test,Vietnamese,Vietnamese,,female,62,2268,15.12
+EDACC-C59-B,test,Vietnamese,Vietnamese,Vietnamese,female,61,1459,9.73
+EDACC-C60-A,test,Vietnamese,Vietnamese,Vietnamese,male,123,1881,12.54
+EDACC-C60-B,test,Vietnamese,Vietnamese,Vietnamese,female,119,1073,7.15
+EDACC-C61-A,validation,Irish English,Irish English,Southern Irish,female,220,2609,17.39
+EDACC-C61-B,validation,Irish English,Irish English,Southern Irish,male,219,2922,19.48
+EDACC-C62-A,validation,Vietnamese,Vietnamese,Slight Vietnamese accent,female,139,1718,11.45
+EDACC-C62-B,validation,Vietnamese,Vietnamese,Vietnamese,male,139,617,4.11
+EDACC-C63-A,test,Irish English,Irish English,Irish,male,128,3334,22.23
+EDACC-C63-B,test,Mainstream US English,Mainstream US English,Midwestern United States,female,126,1645,10.97
+EDACC-C64-A,test,Mainstream US English,Mainstream US English,American,male,216,2409,16.06
+EDACC-C64-B,test,Indonesian,Indonesian,Indonesian,female,215,2394,15.96
+EDACC-C67-A,test,Vietnamese,Vietnamese,Vietnamese English,female,109,1613,10.75
+EDACC-C67-B,test,Vietnamese,Vietnamese,Vietnamese accent,male,109,1276,8.51

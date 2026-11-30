@@ -1,7 +1,7 @@
 # Project Context Log
 
 A running record of decisions, status, and key takeaways for the team (and for AI assistants helping us).
-Last updated: 2026-11-19.
+Last updated: 2026-11-29.
 
 ## Deadlines (from the CS 445 course schedule)
 | Date | Deadline |
@@ -78,8 +78,15 @@ Last updated: 2026-11-19.
     - 41 L1 labels, 17 with ≥ 3 speakers; 32 accent labels, 17 with ≥ 3 speakers
     - labels need cleanup: "Spanish" vs. "Spanish (Mexican)", typos ("Portoguese", "Ghanain"), a "Don't know" accent group
   - Size: ~7 GB (validation 3.3 GB, test 3.6 GB).
-- **Split:** pool both HF splits, re-split by speaker (~70/15/15), stratified by group and balanced by sex where possible. Save the speaker lists as a small JSON in the repo so every machine uses the same split.
-- **True-label groups:** clean the labels and merge the long tail into broader groups; check Swain's 26-group scheme first. *(Not decided yet.)*
+- **Split (done 2026-11-29):** [metadata/split.json](../metadata/split.json) from `src/make_split.py` (seed 445). Pools both HF splits and re-splits by speaker within each group: 86 train / 18 val / 18 test speakers (~25.1 / 4.3 / 4.8 h est.), every group has ≥ 1 val and ≥ 1 test speaker, and sexes alternate within groups. Speakers with < 20 utterances (4 speakers, 10–12 utts each) are kept in train only.
+  - `data/` is gitignored, so committed metadata lives in `metadata/`.
+- **True-label groups (decided 2026-11-29):** 10 broad groups by **cleaned L1** (not the self-reported accent field), in [metadata/label_groups.json](../metadata/label_groups.json):
+  - British Isles English 20 · African & Caribbean English 16 · Slavic & Baltic 15 · Spanish & Catalan 14 · Other Romance 12 · Other East & SE Asian 12 · Vietnamese 10 · South Asian 9 · Other 7 · North American English 7
+  - Why broad: only ~18 test speakers. With the 17+ L1s that have ≥ 3 speakers, most groups would get 0–1 test speakers, worst-group WER would be one person's WER, and DRO would upweight 2–3 people (Sagawa's memorization problem). Also gives k = 10 for k-means (~8–9 train speakers per cluster).
+  - Why L1, not accent: the accent field is self-reported and inconsistent ("Don't know" ×4, "European", Korean/Urdu/Icelandic L1s say "Mainstream US English").
+  - Swain et al. use 26 EdAcc groups but never say how they were formed (checked the arXiv v2 text), and they used the standard splits.
+  - Caveats to report: "Other" is a mixed catch-all (Arabic, Hebrew, Maltese, German, Dutch, Icelandic); broad groups can hide a badly served sub-accent, so also show a secondary per-L1 WER figure (no CIs).
+  - Edge cases: L1 "English" / accent "Indonesian English" → Other East & SE Asian; Maltese (accent "Italian") → Other; the one "demiboy" speaker counts as neither F nor M for balancing.
 - **Model:** Whisper-base (74M).
 - **Clustering:** ECAPA-TDNN embeddings averaged per speaker + k-means (k = number of true groups, plus a sweep); optional UMAP + silhouette-chosen k.
 - **Compute:** train on the MSI GL66 (RTX 3070 laptop, 8 GB VRAM); Colab T4 as backup or a second machine. This laptop has no CUDA GPU, so it only streams data, runs stats and does quick CPU tests.
@@ -93,7 +100,8 @@ Last updated: 2026-11-19.
 
 ## Open to-dos
 - [ ] Verify the EdAcc citation details (Sanabria et al., ICASSP 2023: authors, pages, DOI) for the plan/poster
-- [ ] Decide the true-label grouping for EdAcc (check Swain's grouping); save the label → group mapping in the repo
+- [x] Decide the true-label grouping for EdAcc (check Swain's grouping); save the label → group mapping in the repo
+- [x] Build the speaker split ([metadata/split.json](../metadata/split.json))
 - [ ] Set up the GL66 (see Environment notes)
 - [ ] Submit the L2-ARCTIC request form anyway, as the backup (https://psi.engr.tamu.edu/l2-arctic-corpus/)
 - [ ] Check what format the poster draft should be (printed, on a laptop, or PDF) and JMU's print turnaround

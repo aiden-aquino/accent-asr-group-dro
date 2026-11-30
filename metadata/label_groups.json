@@ -1,0 +1,67 @@
+{
+  "description": "EdAcc L1 label -> true-label group, used for condition 2 (Group DRO + true labels), split stratification, per-group WER, and ARI/NMI. Step 1: 'clean' fixes typos/variants in the raw l1 field. Step 2: 'groups' maps each cleaned L1 to one of 10 broad groups.",
+  "clean": {
+    "Portoguese": "Portuguese",
+    "Ghanain English": "Ghanaian English",
+    "Spanish (Mexican)": "Spanish",
+    "Bahasa": "Indonesian",
+    "Tagalog": "Filipino"
+  },
+  "groups": {
+    "Southern British English": "British Isles English",
+    "Irish English": "British Isles English",
+    "Scottish English": "British Isles English",
+
+    "Mainstream US English": "North American English",
+
+    "Jamaican English": "African & Caribbean English",
+    "Nigerian English": "African & Caribbean English",
+    "Kenyan English": "African & Caribbean English",
+    "Ghanaian English": "African & Caribbean English",
+    "South African English": "African & Caribbean English",
+
+    "Indian English": "South Asian",
+    "Hindi": "South Asian",
+    "Urdu": "South Asian",
+    "Sinhalese": "South Asian",
+
+    "Vietnamese": "Vietnamese",
+
+    "Mandarin": "Other East & SE Asian",
+    "Indonesian": "Other East & SE Asian",
+    "Filipino": "Other East & SE Asian",
+    "Korean": "Other East & SE Asian",
+    "Japanese": "Other East & SE Asian",
+    "English": "Other East & SE Asian",
+
+    "Spanish": "Spanish & Catalan",
+    "Catalan": "Spanish & Catalan",
+
+    "Italian": "Other Romance",
+    "French": "Other Romance",
+    "Romanian": "Other Romance",
+    "Portuguese": "Other Romance",
+
+    "Bulgarian": "Slavic & Baltic",
+    "Polish": "Slavic & Baltic",
+    "Lithuanian": "Slavic & Baltic",
+    "Macedonian": "Slavic & Baltic",
+    "Russian": "Slavic & Baltic",
+    "Montenegrin": "Slavic & Baltic",
+
+    "Arabic": "Other",
+    "Hebrew": "Other",
+    "Maltese": "Other",
+    "German": "Other",
+    "Dutch": "Other",
+    "Icelandic": "Other"
+  },
+  "notes": [
+    "Grouping is by L1 (native language), not the self-reported accent field, which is inconsistent (e.g. 'Don't know', 'European').",
+    "Swain et al. (2026) use 26 EdAcc groups but do not document the mapping; this one is our own.",
+    "The one speaker with L1 'English' self-reports accent 'Indonesian English', so they are placed in Other East & SE Asian.",
+    "Maltese is Semitic but the speaker's accent label is 'Italian'; placed in Other.",
+    "'Other' is a heterogeneous catch-all (7 speakers); say so when reporting its WER.",
+    "One speaker has gender 'demiboy'; they count toward neither F nor M when balancing splits."
+  ]
+}
