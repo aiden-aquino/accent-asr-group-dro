@@ -39,7 +39,13 @@ def word_errors(ref, hyp):
     return out.substitutions + out.deletions + out.insertions, n_ref
 
 
-def transcribe(model, processor, items, batch_size, dev, log_every=200):
+# Whisper's standard safeguard against repetition loops ("okay okay okay ..."):
+# if a decoded output compresses too well, re-decode it at the next temperature.
+# HF measures compression on tokens, where 1.35 corresponds to Whisper's 2.4.
+FALLBACK = dict(temperature=(0.0, 0.2, 0.4, 0.6, 0.8, 1.0), compression_ratio_threshold=1.35)
+
+
+def transcribe(model, processor, items, batch_size, dev, log_every=200, fallback=True):
     import torch
     model.eval()
     dtype = next(model.parameters()).dtype
@@ -54,7 +60,7 @@ def transcribe(model, processor, items, batch_size, dev, log_every=200):
             out = model.generate(feats.input_features.to(dev, dtype),
                                  attention_mask=feats.attention_mask.to(dev),
                                  language="en", task="transcribe",
-                                 max_new_tokens=200)
+                                 max_new_tokens=200, **(FALLBACK if fallback else {}))
         hyps += processor.batch_decode(out, skip_special_tokens=True)
         done = len(hyps)
         if done % log_every < batch_size or done == len(items):
@@ -63,8 +69,8 @@ def transcribe(model, processor, items, batch_size, dev, log_every=200):
 
 
 def l1_map():
-    groups = json.loads((ed.ROOT / "metadata" / "label_groups.json").read_text(encoding="utf-8"))
-    with open(ed.ROOT / "metadata" / "speakers.csv", newline="", encoding="utf-8") as f:
+    groups = json.loads((ed.META / "label_groups.json").read_text(encoding="utf-8"))
+    with open(ed.META / "speakers.csv", newline="", encoding="utf-8") as f:
         return {r["speaker"]: groups["clean"].get(r["l1"], r["l1"])
                 for r in csv.DictReader(f)}
 
@@ -107,26 +113,36 @@ def main():
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no-fallback", action="store_true",
+                    help="plain greedy decoding, without Whisper's temperature fallback")
+    ed.add_dataset_args(ap)
     args = ap.parse_args()
+    ed.use(args.dataset, args.split_file)
+    ed.keep_awake()
 
     import torch
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
     dev = ed.device()
     path = BASE_MODEL if args.zero_shot else args.checkpoint
-    name = args.name or ("zeroshot" if args.zero_shot else Path(args.checkpoint).name)
+    name = args.name or (ed.OUT_TAG + "zeroshot" if args.zero_shot else Path(args.checkpoint).name)
     processor = WhisperProcessor.from_pretrained(path)
     model = WhisperForConditionalGeneration.from_pretrained(path).to(dev)
     if dev == "cuda":
         model = model.half()
 
     split = ed.load_split()
-    items = ed.EdAccUtterances(split[args.split], streaming=args.streaming,
-                               max_utts=args.max_utts)
+    items = ed.Utterances(split[args.split], streaming=args.streaming,
+                          max_utts=args.max_utts)
     print(f"{name}: {len(items)} {args.split} utterances on {dev}")
-    hyps = transcribe(model, processor, items, args.batch_size, dev)
+    torch.manual_seed(args.seed)  # fallback re-decodes by sampling
+    hyps = transcribe(model, processor, items, args.batch_size, dev,
+                      fallback=not args.no_fallback)
 
-    norm = processor.tokenizer.normalize
+    # Always the base model's normalizer: checkpoints saved by train.py lack
+    # normalizer.json (spelling map), and every run should score the same way.
+    from transformers import WhisperTokenizer
+    norm = WhisperTokenizer.from_pretrained(BASE_MODEL).normalize
     records = []
     for spk, ref, hyp in zip(items.speakers(), items.texts(), hyps):
         ref_n, hyp_n = norm(ref), norm(hyp)
@@ -137,7 +153,7 @@ def main():
                         "errors": e, "words": w})
 
     groups = split["group"]
-    l1s = l1_map()
+    l1s = l1_map() if ed.DATASET == "edacc" else groups  # CV groups are the labels themselves
     by_group = summarize(records, groups, args.n_boot, args.seed)
     by_l1 = summarize(records, l1s, args.n_boot, args.seed, with_ci=False)
     total_e = sum(r["errors"] for r in records)
@@ -149,6 +165,9 @@ def main():
         "macro_wer": float(np.mean([v["wer"] for v in by_group.values()])),
         "worst_group": worst, "worst_group_wer": by_group[worst]["wer"],
         "gap_max_min": by_group[worst]["wer"] - min(v["wer"] for v in by_group.values()),
+        "decoding": "greedy" if args.no_fallback else "greedy + temperature fallback",
+        # runaway outputs (e.g. repetition loops): errors > max(2 x ref words, 10)
+        "runaway_utts": sum(r["errors"] > max(2 * r["words"], 10) for r in records),
         "by_group": by_group, "by_l1": by_l1,
     }
 
@@ -165,7 +184,7 @@ def main():
         print(f"{g:<30}{v['speakers']:>5}{v['words']:>8}{100 * v['wer']:>8.1f}{ci}")
     print(f"\noverall {100 * summary['overall_wer']:.1f}  |  macro {100 * summary['macro_wer']:.1f}"
           f"  |  worst {worst} {100 * summary['worst_group_wer']:.1f}"
-          f"  |  gap {100 * summary['gap_max_min']:.1f}")
+          f"  |  gap {100 * summary['gap_max_min']:.1f}  |  runaway utts {summary['runaway_utts']}")
     print(f"wrote outputs/{name}_{args.split}.json")
 
 

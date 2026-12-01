@@ -40,7 +40,7 @@ def embed_speakers(speakers, streaming, utts_per_speaker, max_rows, seed):
     model = EncoderClassifier.from_hparams(
         source=ECAPA, savedir=str(ed.ROOT / "checkpoints" / "ecapa"),
         run_opts={"device": dev}, local_strategy=LocalStrategy.COPY)
-    items = ed.EdAccUtterances(speakers, streaming=streaming,
+    items = ed.Utterances(speakers, streaming=streaming,
                                max_utts_per_speaker=utts_per_speaker,
                                max_rows=max_rows, seed=seed)
     print(f"embedding {len(items)} utterances on {dev}")
@@ -64,13 +64,24 @@ def embed_speakers(speakers, streaming, utts_per_speaker, max_rows, seed):
 
 
 def sexes():
-    with open(ed.ROOT / "metadata" / "speakers.csv", newline="", encoding="utf-8") as f:
+    with open(ed.META / "speakers.csv", newline="", encoding="utf-8") as f:
         return {r["speaker"]: r["gender"] for r in csv.DictReader(f)}
 
 
 def fit_kmeans(emb, k, seed):
     from sklearn.cluster import KMeans
     return KMeans(n_clusters=k, n_init=20, random_state=seed).fit(emb)
+
+
+def remove_top_split(emb, tr, seed):
+    """Label-free sex removal: k-means k=2 on train speakers, then project the
+    direction between the two centroids out of every embedding and re-normalize.
+    Returns the new embeddings and the k=2 train labels (to check against sex)."""
+    km2 = fit_kmeans(emb[tr], 2, seed)
+    d = km2.cluster_centers_[1] - km2.cluster_centers_[0]
+    d /= np.linalg.norm(d)
+    out = emb - np.outer(emb @ d, d)
+    return out / np.linalg.norm(out, axis=1, keepdims=True), km2.labels_
 
 
 def scores(labels, truth):
@@ -81,20 +92,27 @@ def scores(labels, truth):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--k", type=int, default=10, help="clusters to write (default = number of true groups)")
+    ap.add_argument("--k", type=int, help="clusters to write (default = number of true groups)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--utts-per-speaker", type=int, default=30)
     ap.add_argument("--streaming", action="store_true")
     ap.add_argument("--max-rows", type=int, help="stop streaming after this many rows per HF split (smoke tests)")
     ap.add_argument("--reuse-embeddings", action="store_true",
                     help="load outputs/ecapa_speaker_embeddings.npz instead of re-embedding")
+    ap.add_argument("--remove-sex", action="store_true",
+                    help="project out the k=2 (sex) direction before clustering (no labels used); "
+                         "writes groups_cluster_nosex.json instead of groups_cluster.json")
+    ed.add_dataset_args(ap)
     args = ap.parse_args()
+    ed.use(args.dataset, args.split_file)
+    ed.keep_awake()
 
     split = ed.load_split()
-    true = split["group"]
+    true = {s: split["group"][s] for k in ("train", "val", "test") for s in split[k]}
+    args.k = args.k or len(set(true.values()))
     sex = sexes()
     role = {s: k for k in ("train", "val", "test") for s in split[k]}
-    cache = ed.ROOT / "outputs" / "ecapa_speaker_embeddings.npz"
+    cache = ed.ROOT / "outputs" / f"{ed.OUT_TAG}ecapa_speaker_embeddings.npz"
 
     if args.reuse_embeddings:
         z = np.load(cache, allow_pickle=False)
@@ -111,14 +129,24 @@ def main():
         raise SystemExit(f"only {len(tr)} train speakers embedded; need >= k={args.k}")
     tr_true = [true[spk[i]] for i in tr]
     tr_sex = [sex[spk[i]] for i in tr]
+    known = [j for j, x in enumerate(tr_sex) if x in ("female", "male")]
+
+    def sex_scores(labels):
+        """ARI/NMI vs. sex over train speakers with a reported sex only."""
+        return scores([labels[j] for j in known], [tr_sex[j] for j in known])
+
+    if args.remove_sex:
+        emb, lab2 = remove_top_split(emb, tr, args.seed)
+        a2, _ = sex_scores(lab2)
+        print(f"\nremoved the k=2 centroid direction (k=2 split vs. sex: ARI {a2:.3f})")
 
     print(f"\nk-means on {len(tr)} train speakers (ARI/NMI on train speakers)")
     print(f"{'k':>4}{'ARI grp':>10}{'NMI grp':>10}{'ARI sex':>10}{'NMI sex':>10}")
     sweep = {}
-    for k in [k for k in SWEEP if k <= len(tr)]:
+    for k in [k for k in sorted(set(SWEEP + [args.k])) if k <= len(tr)]:
         lab = fit_kmeans(emb[tr], k, args.seed).labels_
         a, m = scores(lab, tr_true)
-        a_s, m_s = scores(lab, tr_sex)
+        a_s, m_s = sex_scores(lab)
         sweep[k] = {"ari_group": a, "nmi_group": m, "ari_sex": a_s, "nmi_sex": m_s}
         print(f"{k:>4}{a:>10.3f}{m:>10.3f}{a_s:>10.3f}{m_s:>10.3f}")
 
@@ -142,10 +170,11 @@ def main():
         print(f"\nwarning: {len(missing)} speakers were not embedded (smoke test?); "
               "they get no cluster and train.py will refuse to run with these groups")
 
-    meta = ed.ROOT / "metadata"
-    (meta / "groups_cluster.json").write_text(json.dumps({
+    meta = ed.META
+    out_name = "groups_cluster_nosex.json" if args.remove_sex else "groups_cluster.json"
+    (meta / out_name).write_text(json.dumps({
         "k": args.k, "seed": args.seed, "embedding": ECAPA,
-        "utts_per_speaker": args.utts_per_speaker,
+        "utts_per_speaker": args.utts_per_speaker, "sex_removed": args.remove_sex,
         "ari_train": a, "nmi_train": m, "sweep": sweep,
         "group": dict(sorted(assign.items()))}, indent=2) + "\n", encoding="utf-8")
 
@@ -160,7 +189,7 @@ def main():
     (meta / "groups_random.json").write_text(json.dumps({
         "seed": args.seed, "note": "true group sizes, labels shuffled within each split",
         "group": dict(sorted(rand.items()))}, indent=2) + "\n", encoding="utf-8")
-    print("\nwrote metadata/groups_cluster.json and metadata/groups_random.json")
+    print(f"\nwrote {meta / out_name} and {meta / 'groups_random.json'}")
 
 
 if __name__ == "__main__":

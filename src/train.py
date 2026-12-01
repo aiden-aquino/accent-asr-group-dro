@@ -5,6 +5,12 @@
                  weight q_g per group; after each batch, q_g *= exp(eta * loss_g)
                  and renormalize; train on sum_g q_g * loss_g. Optional group
                  adjustment C / sqrt(n_g) (--dro-adj), off by default.
+                 Batches are drawn group-balanced (each example weighted
+                 1/n_g, so every group is equally likely, as in Algorithm 1's
+                 uniform group sampling). With --dro-sampling natural (the
+                 behaviour before 2026-12-01), q_g only grows on batches that
+                 contain group g, so small groups (rarely in a batch of 16)
+                 lose weight regardless of their loss and q tracks group size.
 
   --groups true|cluster|random   which grouping DRO uses (true = split.json,
                  cluster/random = metadata/groups_<kind>.json from cluster.py)
@@ -136,15 +142,31 @@ def main():
                     help="early-stopping metric (default: worst for dro, avg for erm)")
     ap.add_argument("--eta", type=float, default=0.01, help="Group DRO step size")
     ap.add_argument("--dro-adj", type=float, default=0.0, help="group adjustment C")
+    ap.add_argument("--dro-sampling", choices=["balanced", "natural"], default="balanced",
+                    help="DRO batch sampling: group-balanced (default) or natural frequencies "
+                         "(the pre-2026-12-01 behaviour, biased toward large groups)")
+    ap.add_argument("--balanced", action="store_true",
+                    help="ERM with group-balanced batches (DRO's sampling without DRO's weights)")
+    ap.add_argument("--save-every-eval", action="store_true",
+                    help="also save a checkpoint at every eval, as checkpoints/<name>/step<k>")
+    ap.add_argument("--train-speakers-per-group", type=int,
+                    help="train on only N speakers per group (random, fixed by --subset-seed)")
+    ap.add_argument("--train-utts-per-speaker", type=int,
+                    help="train on at most M utterances per speaker (random, fixed by --subset-seed)")
+    ap.add_argument("--subset-seed", type=int, default=445,
+                    help="seed for the speaker/utterance subset, kept fixed across training seeds")
     ap.add_argument("--val-max-utts-per-speaker", type=int, default=40)
     ap.add_argument("--streaming", action="store_true")
     ap.add_argument("--max-utts", type=int, help="cap on train utterances (smoke tests)")
     ap.add_argument("--val-max-utts", type=int)
     ap.add_argument("--workers", type=int, default=2)
+    ed.add_dataset_args(ap)
     args = ap.parse_args()
+    ed.use(args.dataset, args.split_file)
+    ed.keep_awake()
     select = args.select or ("worst" if args.method == "dro" else "avg")
-    name = args.name or (f"{args.method}_seed{args.seed}" if args.method == "erm"
-                         else f"{args.method}_{args.groups}_seed{args.seed}")
+    name = args.name or ed.OUT_TAG + (f"{args.method}_seed{args.seed}" if args.method == "erm"
+                                      else f"{args.method}_{args.groups}_seed{args.seed}")
 
     import torch
     from torch.utils.data import DataLoader
@@ -166,12 +188,29 @@ def main():
     if missing:
         raise SystemExit(f"{len(missing)} train/val speakers have no usable group, e.g. {missing[:3]}")
 
+    train_speakers = list(split["train"])
+    if args.train_speakers_per_group:
+        rng = random.Random(args.subset_seed)
+        by_g = {}
+        for s in sorted(train_speakers):
+            by_g.setdefault(group_of[s], []).append(s)
+        train_speakers = []
+        for g in sorted(by_g):
+            ss = by_g[g][:]
+            rng.shuffle(ss)
+            train_speakers += ss[:args.train_speakers_per_group]
+        print(f"subset: {args.train_speakers_per_group} train speakers per group "
+              f"({len(train_speakers)} total)")
+
     print(f"[{name}] loading data ({'streaming' if args.streaming else 'local'}) on {dev}")
-    train = Grouped(ed.EdAccUtterances(split["train"], streaming=args.streaming,
-                                       max_utts=args.max_utts, seed=args.seed), group_of)
-    val = Grouped(ed.EdAccUtterances(split["val"], streaming=args.streaming,
-                                     max_utts=args.val_max_utts, seed=args.seed,
-                                     max_utts_per_speaker=args.val_max_utts_per_speaker),
+    train = Grouped(ed.Utterances(train_speakers, streaming=args.streaming,
+                                  max_utts=args.max_utts,
+                                  max_utts_per_speaker=args.train_utts_per_speaker,
+                                  seed=args.subset_seed if args.train_utts_per_speaker else args.seed),
+                    group_of)
+    val = Grouped(ed.Utterances(split["val"], streaming=args.streaming,
+                                max_utts=args.val_max_utts, seed=args.seed,
+                                max_utts_per_speaker=args.val_max_utts_per_speaker),
                   group_of)
     n_g = train.group_counts()
     print(f"train {len(train)} utts, val {len(val)} utts, {G} groups")
@@ -190,7 +229,14 @@ def main():
     collate = Collator(processor, group_index)
     gen = torch.Generator().manual_seed(args.seed)
     workers = 0 if args.streaming else args.workers
-    train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=True,
+    sampler = None
+    if (args.method == "dro" and args.dro_sampling == "balanced") or (args.method == "erm" and args.balanced):
+        from torch.utils.data import WeightedRandomSampler
+        w = [1.0 / n_g[train.group_of[s]] for s in train.spk]
+        sampler = WeightedRandomSampler(w, num_samples=len(train), replacement=True, generator=gen)
+        print(f"{args.method.upper()}: group-balanced sampling over {G} groups")
+    train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=sampler is None,
+                              sampler=sampler,
                               collate_fn=collate, num_workers=workers, generator=gen,
                               drop_last=len(train) > args.batch_size,
                               persistent_workers=workers > 0)
@@ -211,6 +257,8 @@ def main():
     log = {"args": vars(args), "select": select, "groups": group_names, "history": []}
     best, bad_evals, step, t0 = float("inf"), 0, 0, time.time()
     running = []
+    tr_sum = torch.zeros(G, device=dev)  # per-group training loss since the last eval
+    tr_cnt = torch.zeros(G, device=dev)
 
     done = False
     while not done:
@@ -237,6 +285,9 @@ def main():
             sched.step()
             step += 1
             running.append(float(losses.detach().mean()))
+            with torch.no_grad():
+                tr_sum.index_add_(0, groups, losses.detach().float())
+                tr_cnt.index_add_(0, groups, torch.ones_like(losses, dtype=torch.float))
 
             if step % 50 == 0 or step == args.max_steps:
                 print(f"step {step} loss {np.mean(running):.3f} ({time.time() - t0:.0f}s)")
@@ -246,8 +297,15 @@ def main():
                 v = evaluate_loss(model, val_loader, G, dev, amp)
                 entry = {"step": step, "val_avg": v["avg"], "val_worst": v["worst"],
                          "val_per_group": dict(zip(group_names, v["per_group"])),
-                         "q": dict(zip(group_names, q.tolist()))}
+                         "q": dict(zip(group_names, q.tolist())),
+                         "train_per_group": dict(zip(group_names, (tr_sum / tr_cnt.clamp(min=1)).tolist())),
+                         "train_count_per_group": dict(zip(group_names, tr_cnt.tolist()))}
+                tr_sum.zero_()
+                tr_cnt.zero_()
                 log["history"].append(entry)
+                if args.save_every_eval:
+                    model.save_pretrained(out_dir / f"step{step}")
+                    processor.save_pretrained(out_dir / f"step{step}")
                 metric = v[select]
                 improved = metric < best
                 print(f"  eval step {step}: val avg {v['avg']:.3f} worst {v['worst']:.3f}"

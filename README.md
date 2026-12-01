@@ -68,13 +68,16 @@ Experiments (run on a GPU machine; the first run downloads EdAcc, ~7 GB):
 ```bash
 python src/evaluate.py --zero-shot --split test            # zero-shot Whisper-base, per-group WER
 python src/cluster.py                                       # ECAPA + k-means -> metadata/groups_cluster.json, groups_random.json
+python src/cluster.py --reuse-embeddings --remove-sex       # clusters with the sex direction removed -> groups_cluster_nosex.json
 python src/train.py --method erm --seed 0                   # 1. ERM
 python src/train.py --method dro --groups true --seed 0     # 2. Group DRO + true groups
-python src/train.py --method dro --groups cluster --seed 0  # 3. Group DRO + clusters
+python src/train.py --method dro --groups cluster --groups-file metadata/groups_cluster_nosex.json --name dro_clusternosex_seed0 --seed 0  # 3. Group DRO + clusters
 python src/train.py --method dro --groups random --seed 0   # 4. Group DRO + random groups
 python src/evaluate.py --checkpoint checkpoints/erm_seed0 --split test
 python src/make_figures.py --runs zeroshot erm_seed0 dro_true_seed0 --labels "Zero-shot" "ERM" "Group DRO (true)"
 ```
+
+On Windows, `.\run_experiments.ps1` runs all four conditions × seeds 0–2 (train, then test eval) one after another, logging to `logs/` and skipping runs that are already evaluated.
 
 Results go to `outputs/` and checkpoints to `checkpoints/` (both gitignored). Every script accepts `--streaming` plus a size cap (`--max-utts` / `--max-rows`) for quick CPU tests that don't download the dataset.
 
