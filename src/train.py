@@ -155,6 +155,10 @@ def main():
                     help="train on at most M utterances per speaker (random, fixed by --subset-seed)")
     ap.add_argument("--subset-seed", type=int, default=445,
                     help="seed for the speaker/utterance subset, kept fixed across training seeds")
+    ap.add_argument("--spec-augment", action="store_true",
+                    help="SpecAugment time/frequency masking during training (anti-memorization)")
+    ap.add_argument("--freeze-encoder", action="store_true",
+                    help="train only the decoder; the encoder (where voice detail lives) stays fixed")
     ap.add_argument("--val-max-utts-per-speaker", type=int, default=40)
     ap.add_argument("--streaming", action="store_true")
     ap.add_argument("--max-utts", type=int, help="cap on train utterances (smoke tests)")
@@ -224,6 +228,16 @@ def main():
     model.generation_config.language = "en"
     model.generation_config.task = "transcribe"
     model.config.forced_decoder_ids = None
+    if args.spec_augment:
+        # Whisper's built-in SpecAugment; only active in train mode
+        model.config.apply_spec_augment = True
+        model.config.mask_time_prob, model.config.mask_time_length = 0.05, 10
+        model.config.mask_feature_prob, model.config.mask_feature_length = 0.05, 10
+        print("SpecAugment on (time 0.05x10, feature 0.05x10)")
+    if args.freeze_encoder:
+        model.freeze_encoder()
+        n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
+        print(f"encoder frozen: {n_train / 1e6:.1f}M trainable parameters")
     model.train()
 
     collate = Collator(processor, group_index)
