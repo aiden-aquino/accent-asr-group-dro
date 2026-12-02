@@ -12,6 +12,14 @@
                  contain group g, so small groups (rarely in a batch of 16)
                  lose weight regardless of their loss and q tracks group size.
 
+  --dro-signal probe   (added 2026-12-02) held-out-speaker DRO: --probe-speakers
+                 train speakers per group are held out of training, and every
+                 --probe-every steps the weights are updated from each group's
+                 loss on those unseen speakers instead of the batch's training
+                 loss (which, with few speakers per group, tracks group size
+                 rather than difficulty). Batches still balanced unless
+                 --dro-sampling natural.
+
   --groups true|cluster|random   which grouping DRO uses (true = split.json,
                  cluster/random = metadata/groups_<kind>.json from cluster.py)
 
@@ -159,6 +167,18 @@ def main():
                     help="SpecAugment time/frequency masking during training (anti-memorization)")
     ap.add_argument("--freeze-encoder", action="store_true",
                     help="train only the decoder; the encoder (where voice detail lives) stays fixed")
+    ap.add_argument("--probe-speakers", type=int, default=0,
+                    help="hold out N train speakers per group (1 for groups with <6 speakers) as a "
+                         "probe set, removed from training; the same speakers for every run "
+                         "(--subset-seed). Use with ERM too, for a matched baseline")
+    ap.add_argument("--dro-signal", choices=["train", "probe"], default="train",
+                    help="what DRO's weights follow: each batch's training loss (Algorithm 1), or "
+                         "every --probe-every steps, each group's loss on its held-out probe speakers")
+    ap.add_argument("--probe-every", type=int, default=100)
+    ap.add_argument("--probe-utts-per-speaker", type=int, default=20)
+    ap.add_argument("--probe-eta", type=float,
+                    help="step size per probe update (default eta * probe-every, so the weights can "
+                         "move about as far as with per-batch updates)")
     ap.add_argument("--val-max-utts-per-speaker", type=int, default=40)
     ap.add_argument("--streaming", action="store_true")
     ap.add_argument("--max-utts", type=int, help="cap on train utterances (smoke tests)")
@@ -205,6 +225,22 @@ def main():
             train_speakers += ss[:args.train_speakers_per_group]
         print(f"subset: {args.train_speakers_per_group} train speakers per group "
               f"({len(train_speakers)} total)")
+
+    probe_speakers = []
+    if args.probe_speakers:
+        rng = random.Random(args.subset_seed + 1)
+        by_g = {}
+        for s in sorted(train_speakers):
+            by_g.setdefault(group_of[s], []).append(s)
+        for g in sorted(by_g):
+            ss = by_g[g][:]
+            rng.shuffle(ss)
+            probe_speakers += ss[:args.probe_speakers if len(ss) >= 6 else 1]
+        train_speakers = [s for s in train_speakers if s not in set(probe_speakers)]
+        print(f"probe: {len(probe_speakers)} train speakers held out "
+              f"({len(train_speakers)} left for training)")
+    if args.dro_signal == "probe" and not (args.method == "dro" and probe_speakers):
+        raise SystemExit("--dro-signal probe needs --method dro and --probe-speakers > 0")
 
     print(f"[{name}] loading data ({'streaming' if args.streaming else 'local'}) on {dev}")
     train = Grouped(ed.Utterances(train_speakers, streaming=args.streaming,
@@ -257,6 +293,25 @@ def main():
     val_loader = DataLoader(val, batch_size=args.batch_size, shuffle=False,
                             collate_fn=collate, num_workers=workers)
 
+    probe_batches, probe_eta = [], None
+    if args.dro_signal == "probe":
+        # Precompute probe features once (CPU, fp16): re-extracting them every update
+        # would cost more than the probe forward pass itself.
+        probe = Grouped(ed.Utterances(probe_speakers, streaming=args.streaming,
+                                      max_utts_per_speaker=args.probe_utts_per_speaker,
+                                      seed=args.subset_seed), group_of)
+        idx = list(range(len(probe)))
+        for i in range(0, len(idx), args.batch_size):
+            f, l, g = collate([probe[j] for j in idx[i:i + args.batch_size]])
+            probe_batches.append((f.half(), l, g))
+        probe_eta = args.probe_eta if args.probe_eta is not None else args.eta * args.probe_every
+        pc = probe.group_counts()
+        print(f"probe signal: {len(probe)} utts from {len(probe_speakers)} speakers, update every "
+              f"{args.probe_every} steps, eta {probe_eta:g}; per group: "
+              + ", ".join(f"{g} {pc.get(g, 0)}" for g in group_names))
+        if any(pc.get(g, 0) == 0 for g in group_names):
+            raise SystemExit("some group has no probe utterances")
+
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     sched = get_linear_schedule_with_warmup(opt, min(args.warmup, args.max_steps // 10 or 1),
                                             args.max_steps)
@@ -271,6 +326,12 @@ def main():
     log = {"args": vars(args), "select": select, "groups": group_names, "history": []}
     best, bad_evals, step, t0 = float("inf"), 0, 0, time.time()
     running = []
+    oom_skips = 0
+    if dev == "cuda":
+        # On Windows, a process that outgrows GPU memory silently spills into system RAM
+        # and slows to a near halt (two runs froze this way on 12/1-12/2). Cap it so an
+        # oversized batch raises OutOfMemoryError instead (handled below).
+        torch.cuda.set_per_process_memory_fraction(0.9)
     tr_sum = torch.zeros(G, device=dev)  # per-group training loss since the last eval
     tr_cnt = torch.zeros(G, device=dev)
 
@@ -278,20 +339,34 @@ def main():
     while not done:
         for feats, labels, groups in train_loader:
             feats, labels, groups = feats.to(dev), labels.to(dev), groups.to(dev)
-            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
-                losses = per_example_loss(model, feats, labels)
+            try:
+                with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                    losses = per_example_loss(model, feats, labels)
+                if args.method == "dro":
+                    g_loss, counts = group_means(losses, groups, G)
+                    present = counts > 0
+                    with torch.no_grad():
+                        if args.dro_signal == "train":
+                            q_new = q * torch.exp(args.eta * (g_loss + adj) * present)
+                            q_new = q_new / q_new.sum()
+                        else:
+                            q_new = q  # updated from the probe speakers below
+                    loss = (q_new * g_loss * present).sum()
+                else:
+                    loss = losses.mean()
+                opt.zero_grad(set_to_none=True)
+                scaler.scale(loss).backward()
+            except torch.OutOfMemoryError:
+                # batch too large for the memory cap: drop it (q untouched) rather than
+                # let Windows spill GPU memory into system RAM and crawl for hours
+                del feats, labels, groups
+                opt.zero_grad(set_to_none=True)
+                torch.cuda.empty_cache()
+                oom_skips += 1
+                print(f"  out of memory: skipped a batch (total skipped {oom_skips})")
+                continue
             if args.method == "dro":
-                g_loss, counts = group_means(losses, groups, G)
-                present = counts > 0
-                with torch.no_grad():
-                    q = q * torch.exp(args.eta * (g_loss + adj) * present)
-                    q = q / q.sum()
-                loss = (q * g_loss * present).sum()
-            else:
-                loss = losses.mean()
-
-            opt.zero_grad(set_to_none=True)
-            scaler.scale(loss).backward()
+                q = q_new
             scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(opt)
@@ -302,6 +377,14 @@ def main():
             with torch.no_grad():
                 tr_sum.index_add_(0, groups, losses.detach().float())
                 tr_cnt.index_add_(0, groups, torch.ones_like(losses, dtype=torch.float))
+
+            if probe_batches and step % args.probe_every == 0:
+                p = evaluate_loss(model, [(f.float(), l, g) for f, l, g in probe_batches], G, dev, amp)
+                with torch.no_grad():
+                    q = q * torch.exp(probe_eta * (torch.tensor(p["per_group"], device=dev) + adj))
+                    q = q / q.sum()
+                log.setdefault("probe", []).append({"step": step, "per_group": dict(zip(group_names, p["per_group"])),
+                                                    "q": dict(zip(group_names, q.tolist()))})
 
             if step % 50 == 0 or step == args.max_steps:
                 print(f"step {step} loss {np.mean(running):.3f} ({time.time() - t0:.0f}s)")
@@ -334,7 +417,10 @@ def main():
                     processor.save_pretrained(out_dir)
                 else:
                     bad_evals += 1
+                log["oom_skips"] = oom_skips
                 (out_dir / "train_log.json").write_text(json.dumps(log, indent=2), encoding="utf-8")
+                if dev == "cuda":
+                    torch.cuda.empty_cache()  # release eval/save buffers before training resumes
                 if bad_evals >= args.patience:
                     print(f"early stop: no improvement in {args.patience} evals")
                     done = True

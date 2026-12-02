@@ -1,0 +1,1746 @@
+{
+ "note": "WER in %. EdAcc test = 18 speakers; South Asian has 1 test speaker, so 'excl_sa' is the worst group without it. CV test = 280 speakers (20 per group). Group-level numbers only.",
+ "edacc_conditions": {
+  "erm": {
+   "label": "ERM",
+   "seeds": {
+    "0": {
+     "overall": 22.928516976485074,
+     "worst": 35.96938775510204,
+     "excl_sa": 29.382303839732888,
+     "gap": 22.75934812498315
+    },
+    "1": {
+     "overall": 23.18360405793702,
+     "worst": 37.244897959183675,
+     "excl_sa": 29.942761745766756,
+     "gap": 25.025611301323703
+    },
+    "2": {
+     "overall": 23.186536093356008,
+     "worst": 36.98979591836735,
+     "excl_sa": 30.073932745051273,
+     "gap": 24.638408864206184
+    }
+   }
+  },
+  "erm_bal": {
+   "label": "ERM, balanced batches",
+   "seeds": {
+    "0": {
+     "overall": 23.520788131120625,
+     "worst": 36.47959183673469,
+     "excl_sa": 30.503219651800624,
+     "gap": 23.665853395519367
+    },
+    "1": {
+     "overall": 23.890224593913096,
+     "worst": 34.43877551020408,
+     "excl_sa": 31.612210827569758,
+     "gap": 21.889237861591138
+    },
+    "2": {
+     "overall": 23.7436228229637,
+     "worst": 38.52040816326531,
+     "excl_sa": 31.147150011924634,
+     "gap": 24.385665759038094
+    }
+   }
+  },
+  "dro_true": {
+   "label": "DRO, true labels",
+   "seeds": {
+    "0": {
+     "overall": 24.54406849234739,
+     "worst": 39.03061224489796,
+     "excl_sa": 31.73145719055569,
+     "gap": 24.433518453616585
+    },
+    "1": {
+     "overall": 23.79933149592447,
+     "worst": 39.795918367346935,
+     "excl_sa": 30.670164559980922,
+     "gap": 26.05747715202329
+    },
+    "2": {
+     "overall": 23.831583885533338,
+     "worst": 37.5,
+     "excl_sa": 31.290245647507753,
+     "gap": 24.62021136063408
+    }
+   }
+  },
+  "dro_clusternosex": {
+   "label": "DRO, clusters",
+   "seeds": {
+    "0": {
+     "overall": 24.784495396704393,
+     "worst": 38.775510204081634,
+     "excl_sa": 32.94777009301216,
+     "gap": 25.037068988757984
+    },
+    "1": {
+     "overall": 24.262593092124554,
+     "worst": 42.3469387755102,
+     "excl_sa": 30.872883377056997,
+     "gap": 29.533200334294886
+    },
+    "2": {
+     "overall": 23.626341406204187,
+     "worst": 38.52040816326531,
+     "excl_sa": 29.823515382780823,
+     "gap": 25.244318334995818
+    }
+   }
+  },
+  "dro_random": {
+   "label": "DRO, random groups",
+   "seeds": {
+    "0": {
+     "overall": 23.684982114583946,
+     "worst": 35.96938775510204,
+     "excl_sa": 30.419747197710468,
+     "gap": 22.825398323133744
+    },
+    "1": {
+     "overall": 24.095467073242244,
+     "worst": 39.285714285714285,
+     "excl_sa": 31.349868829000716,
+     "gap": 26.273825250047178
+    },
+    "2": {
+     "overall": 23.831583885533338,
+     "worst": 36.224489795918366,
+     "excl_sa": 31.123300739327455,
+     "gap": 23.80705254360661
+    }
+   }
+  }
+ },
+ "zeroshot": {
+  "overall": 28.745675247756992,
+  "worst": 46.42857142857143,
+  "excl_sa": 38.099212974004296
+ },
+ "diff_vs_erm": {
+  "erm_bal_seed0": {
+   "overall": {
+    "diff": 0.59,
+    "ci95": [
+     0.27,
+     0.82
+    ]
+   },
+   "worst": {
+    "diff": 0.51,
+    "ci95": [
+     0.51,
+     0.51
+    ]
+   },
+   "excl_sa": {
+    "diff": 1.12,
+    "ci95": [
+     -0.89,
+     1.15
+    ]
+   }
+  },
+  "erm_bal_seed1": {
+   "overall": {
+    "diff": 0.71,
+    "ci95": [
+     0.26,
+     1.04
+    ]
+   },
+   "worst": {
+    "diff": -2.81,
+    "ci95": [
+     -2.81,
+     -2.81
+    ]
+   },
+   "excl_sa": {
+    "diff": 1.67,
+    "ci95": [
+     -1.56,
+     2.05
+    ]
+   }
+  },
+  "erm_bal_seed2": {
+   "overall": {
+    "diff": 0.56,
+    "ci95": [
+     0.19,
+     0.84
+    ]
+   },
+   "worst": {
+    "diff": 1.53,
+    "ci95": [
+     1.53,
+     1.53
+    ]
+   },
+   "excl_sa": {
+    "diff": 1.07,
+    "ci95": [
+     -0.19,
+     1.23
+    ]
+   }
+  },
+  "dro_true_seed0": {
+   "overall": {
+    "diff": 1.62,
+    "ci95": [
+     1.24,
+     1.86
+    ]
+   },
+   "worst": {
+    "diff": 3.06,
+    "ci95": [
+     3.06,
+     3.06
+    ]
+   },
+   "excl_sa": {
+    "diff": 2.35,
+    "ci95": [
+     0.11,
+     2.68
+    ]
+   }
+  },
+  "dro_true_seed1": {
+   "overall": {
+    "diff": 0.62,
+    "ci95": [
+     0.44,
+     0.81
+    ]
+   },
+   "worst": {
+    "diff": 2.55,
+    "ci95": [
+     2.55,
+     2.55
+    ]
+   },
+   "excl_sa": {
+    "diff": 0.73,
+    "ci95": [
+     0.33,
+     2.53
+    ]
+   }
+  },
+  "dro_true_seed2": {
+   "overall": {
+    "diff": 0.65,
+    "ci95": [
+     0.24,
+     0.91
+    ]
+   },
+   "worst": {
+    "diff": 0.51,
+    "ci95": [
+     0.51,
+     0.51
+    ]
+   },
+   "excl_sa": {
+    "diff": 1.22,
+    "ci95": [
+     -0.54,
+     1.25
+    ]
+   }
+  },
+  "dro_clusternosex_seed0": {
+   "overall": {
+    "diff": 1.86,
+    "ci95": [
+     1.15,
+     2.26
+    ]
+   },
+   "worst": {
+    "diff": 2.81,
+    "ci95": [
+     2.81,
+     2.81
+    ]
+   },
+   "excl_sa": {
+    "diff": 3.57,
+    "ci95": [
+     -0.56,
+     3.61
+    ]
+   }
+  },
+  "dro_clusternosex_seed1": {
+   "overall": {
+    "diff": 1.08,
+    "ci95": [
+     0.86,
+     1.39
+    ]
+   },
+   "worst": {
+    "diff": 5.1,
+    "ci95": [
+     5.1,
+     5.1
+    ]
+   },
+   "excl_sa": {
+    "diff": 0.93,
+    "ci95": [
+     0.81,
+     4.59
+    ]
+   }
+  },
+  "dro_clusternosex_seed2": {
+   "overall": {
+    "diff": 0.44,
+    "ci95": [
+     0.14,
+     0.9
+    ]
+   },
+   "worst": {
+    "diff": 1.53,
+    "ci95": [
+     1.53,
+     1.53
+    ]
+   },
+   "excl_sa": {
+    "diff": -0.25,
+    "ci95": [
+     -1.4,
+     1.73
+    ]
+   }
+  },
+  "dro_random_seed0": {
+   "overall": {
+    "diff": 0.76,
+    "ci95": [
+     0.51,
+     0.94
+    ]
+   },
+   "worst": {
+    "diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "excl_sa": {
+    "diff": 1.04,
+    "ci95": [
+     -1.78,
+     1.4
+    ]
+   }
+  },
+  "dro_random_seed1": {
+   "overall": {
+    "diff": 0.91,
+    "ci95": [
+     0.63,
+     1.17
+    ]
+   },
+   "worst": {
+    "diff": 2.04,
+    "ci95": [
+     2.04,
+     2.04
+    ]
+   },
+   "excl_sa": {
+    "diff": 1.41,
+    "ci95": [
+     0.56,
+     2.53
+    ]
+   }
+  },
+  "dro_random_seed2": {
+   "overall": {
+    "diff": 0.65,
+    "ci95": [
+     0.37,
+     0.85
+    ]
+   },
+   "worst": {
+    "diff": -0.77,
+    "ci95": [
+     -0.77,
+     -0.77
+    ]
+   },
+   "excl_sa": {
+    "diff": 1.05,
+    "ci95": [
+     0.09,
+     1.26
+    ]
+   }
+  }
+ },
+ "rescue_seed0": {
+  "erm_seed0": {
+   "overall": 22.928516976485074,
+   "worst": 35.96938775510204,
+   "excl_sa": 29.382303839732888,
+   "label": "ERM"
+  },
+  "erm_bal_seed0": {
+   "overall": 23.520788131120625,
+   "worst": 36.47959183673469,
+   "excl_sa": 30.503219651800624,
+   "label": "ERM, balanced batches"
+  },
+  "dro_true_seed0": {
+   "overall": 24.54406849234739,
+   "worst": 39.03061224489796,
+   "excl_sa": 31.73145719055569,
+   "label": "DRO (default, eta 0.01)"
+  },
+  "dro_true_eta0.001_seed0": {
+   "overall": 24.318301765085323,
+   "worst": 40.30612244897959,
+   "excl_sa": 31.45719055568805,
+   "label": "DRO, eta 0.001"
+  },
+  "dro_true_eta0.1_seed0": {
+   "overall": 26.646337887761685,
+   "worst": 43.36734693877551,
+   "excl_sa": 34.652993083710946,
+   "label": "DRO, eta 0.1"
+  },
+  "dro_true_adj5_seed0": {
+   "overall": 24.476631677710667,
+   "worst": 40.816326530612244,
+   "excl_sa": 32.0414977343191,
+   "label": "DRO + group adjustment"
+  },
+  "erm_specaug_seed0": {
+   "overall": 23.054594499501555,
+   "worst": 37.5,
+   "excl_sa": 30.073932745051273,
+   "label": "ERM + SpecAugment"
+  },
+  "dro_true_specaug_seed0": {
+   "overall": 24.417990969330912,
+   "worst": 40.56122448979592,
+   "excl_sa": 31.516813737181014,
+   "label": "DRO + SpecAugment"
+  },
+  "erm_probeout_seed0": {
+   "overall": 23.62047733536621,
+   "worst": 38.01020408163265,
+   "excl_sa": 30.65823992368233,
+   "label": "ERM, 68 speakers (matched)"
+  },
+  "dro_probe_seed0": {
+   "overall": 24.538204421509413,
+   "worst": 37.244897959183675,
+   "excl_sa": 32.92392082041498,
+   "label": "Held-out-speaker DRO, balanced"
+  },
+  "dro_probe_nat_seed0": {
+   "overall": 23.893156629332083,
+   "worst": 36.734693877551024,
+   "excl_sa": 31.469115191986646,
+   "label": "Held-out-speaker DRO, natural"
+  }
+ },
+ "steps_seed0": {
+  "250": {
+   "overall": 23.831583885533338,
+   "worst": 40.56122448979592,
+   "excl_sa": 30.49129501550203
+  },
+  "500": {
+   "overall": 24.409194863073946,
+   "worst": 38.265306122448976,
+   "excl_sa": 31.469115191986646
+  },
+  "750": {
+   "overall": 23.89608866475107,
+   "worst": 40.816326530612244,
+   "excl_sa": 30.920581922251372
+  },
+  "1000": {
+   "overall": 23.635137512461153,
+   "worst": 35.96938775510204,
+   "excl_sa": 30.94443119484856
+  },
+  "1250": {
+   "overall": 23.63806954788014,
+   "worst": 35.714285714285715,
+   "excl_sa": 31.05175292153589
+  },
+  "1500": {
+   "overall": 24.030962294024512,
+   "worst": 36.734693877551024,
+   "excl_sa": 31.08752683043167
+  },
+  "1750": {
+   "overall": 23.714302468773823,
+   "worst": 38.52040816326531,
+   "excl_sa": 30.419747197710468
+  },
+  "2000": {
+   "overall": 23.890224593913096,
+   "worst": 39.285714285714285,
+   "excl_sa": 30.789410922966848
+  }
+ },
+ "weights_edacc": {
+  "runs": [
+   "dro_true_seed1",
+   "dro_true_seed2"
+  ],
+  "per_group": {
+   "African & Caribbean English": {
+    "train_spk": 12,
+    "train_utts": 3073,
+    "erm_wer": 0.29799666110183637,
+    "q": 0.30957916378974915,
+    "train_loss": 0.687489777803421,
+    "val_loss": 0.6755354702472687
+   },
+   "British Isles English": {
+    "train_spk": 14,
+    "train_utts": 1955,
+    "erm_wer": 0.1590826732929544,
+    "q": 0.10464794188737869,
+    "train_loss": 0.5963771045207977,
+    "val_loss": 0.6280013918876648
+   },
+   "North American English": {
+    "train_spk": 5,
+    "train_utts": 482,
+    "erm_wer": 0.18132586367880488,
+    "q": 0.05200604163110256,
+    "train_loss": 0.4276694506406784,
+    "val_loss": 0.5740011036396027
+   },
+   "Other": {
+    "train_spk": 5,
+    "train_utts": 935,
+    "erm_wer": 0.12593571114046676,
+    "q": 0.037531811743974686,
+    "train_loss": 0.47651997208595276,
+    "val_loss": 0.4366806745529175
+   },
+   "Other East & SE Asian": {
+    "train_spk": 8,
+    "train_utts": 1032,
+    "erm_wer": 0.22426189383509254,
+    "q": 0.06553377583622932,
+    "train_loss": 0.4974777102470398,
+    "val_loss": 0.5826369524002075
+   },
+   "Other Romance": {
+    "train_spk": 8,
+    "train_utts": 865,
+    "erm_wer": 0.22829248026589113,
+    "q": 0.054228922352194786,
+    "train_loss": 0.494213342666626,
+    "val_loss": 0.570523738861084
+   },
+   "Slavic & Baltic": {
+    "train_spk": 11,
+    "train_utts": 1844,
+    "erm_wer": 0.25363338021565873,
+    "q": 0.06398315727710724,
+    "train_loss": 0.5044153332710266,
+    "val_loss": 0.7103117108345032
+   },
+   "South Asian": {
+    "train_spk": 7,
+    "train_utts": 1186,
+    "erm_wer": 0.3673469387755102,
+    "q": 0.051862431690096855,
+    "train_loss": 0.4904724508523941,
+    "val_loss": 0.855061948299408
+   },
+   "Spanish & Catalan": {
+    "train_spk": 10,
+    "train_utts": 1492,
+    "erm_wer": 0.19094766619519096,
+    "q": 0.14789000898599625,
+    "train_loss": 0.5727832317352295,
+    "val_loss": 0.7139679789543152
+   },
+   "Vietnamese": {
+    "train_spk": 6,
+    "train_utts": 566,
+    "erm_wer": 0.281447963800905,
+    "q": 0.1127367652952671,
+    "train_loss": 0.47918514907360077,
+    "val_loss": 1.0434330701828003
+   }
+  },
+  "corr": {
+   "train_spk~train_loss": {
+    "rho": 0.9695302189773756,
+    "p": 3.634851475785689e-06
+   },
+   "train_utts~train_loss": {
+    "rho": 0.9030303030303028,
+    "p": 0.0003436121977632824
+   },
+   "train_loss~q": {
+    "rho": 0.7333333333333332,
+    "p": 0.015800596250571577
+   },
+   "train_spk~q": {
+    "rho": 0.6524511536514414,
+    "p": 0.040874330741456605
+   },
+   "difficulty~q": {
+    "rho": 0.24848484848484845,
+    "p": 0.4887763045192432
+   },
+   "val_loss~q": {
+    "rho": 0.4787878787878787,
+    "p": 0.16152292801745594
+   }
+  }
+ },
+ "eta01": {
+  "African & Caribbean English": {
+   "q": 0.8549140095710754,
+   "erm_wer": 29.382303839732888,
+   "dro_wer": 34.652993083710946
+  },
+  "British Isles English": {
+   "q": 0.007081889547407627,
+   "erm_wer": 16.089454884298803,
+   "dro_wer": 18.60537350520267
+  },
+  "North American English": {
+   "q": 0.0016205207211896777,
+   "erm_wer": 17.871148459383754,
+   "dro_wer": 21.34453781512605
+  },
+  "Other": {
+   "q": 9.424954328096646e-07,
+   "erm_wer": 13.210039630118892,
+   "dro_wer": 16.77675033025099
+  },
+  "Other East & SE Asian": {
+   "q": 0.001952450256794691,
+   "erm_wer": 22.3955943093162,
+   "dro_wer": 25.149150986691144
+  },
+  "Other Romance": {
+   "q": 0.0005306935636326671,
+   "erm_wer": 22.393020357291235,
+   "dro_wer": 25.862068965517242
+  },
+  "Slavic & Baltic": {
+   "q": 3.3773154427763075e-05,
+   "erm_wer": 25.199249882794188,
+   "dro_wer": 29.11392405063291
+  },
+  "South Asian": {
+   "q": 6.208020204212517e-05,
+   "erm_wer": 35.96938775510204,
+   "dro_wer": 43.36734693877551
+  },
+  "Spanish & Catalan": {
+   "q": 0.013391776010394096,
+   "erm_wer": 19.283356907119284,
+   "dro_wer": 21.02781706742103
+  },
+  "Vietnamese": {
+   "q": 0.12041196972131729,
+   "erm_wer": 27.601809954751133,
+   "dro_wer": 31.583710407239817
+  }
+ },
+ "unseen_sets": {
+  "African & Caribbean English": {
+   "probe_loss": 1.0247136354446411,
+   "val_loss": 0.5468002557754517,
+   "test_wer_erm": 29.382303839732888
+  },
+  "British Isles English": {
+   "probe_loss": 1.002859354019165,
+   "val_loss": 0.6426330804824829,
+   "test_wer_erm": 16.089454884298803
+  },
+  "North American English": {
+   "probe_loss": 0.5442607402801514,
+   "val_loss": 0.5085736513137817,
+   "test_wer_erm": 17.871148459383754
+  },
+  "Other": {
+   "probe_loss": 0.3346770107746124,
+   "val_loss": 0.4460565149784088,
+   "test_wer_erm": 13.210039630118892
+  },
+  "Other East & SE Asian": {
+   "probe_loss": 0.649319589138031,
+   "val_loss": 0.6455965638160706,
+   "test_wer_erm": 22.3955943093162
+  },
+  "Other Romance": {
+   "probe_loss": 0.5392869710922241,
+   "val_loss": 0.5632877349853516,
+   "test_wer_erm": 22.393020357291235
+  },
+  "Slavic & Baltic": {
+   "probe_loss": 0.5453265905380249,
+   "val_loss": 0.7161393761634827,
+   "test_wer_erm": 25.199249882794188
+  },
+  "South Asian": {
+   "probe_loss": 0.6284847259521484,
+   "val_loss": 0.8355547189712524,
+   "test_wer_erm": 35.96938775510204
+  },
+  "Spanish & Catalan": {
+   "probe_loss": 0.8507951498031616,
+   "val_loss": 0.6395402550697327,
+   "test_wer_erm": 19.283356907119284
+  },
+  "Vietnamese": {
+   "probe_loss": 0.9547831416130066,
+   "val_loss": 1.125544786453247,
+   "test_wer_erm": 27.601809954751133
+  }
+ },
+ "probe_weights": {
+  "dro_probe_seed0": {
+   "African & Caribbean English": 0.2718448340892792,
+   "British Isles English": 0.21978947520256042,
+   "North American English": 0.03315558657050133,
+   "Other": 0.009239384904503822,
+   "Other East & SE Asian": 0.04774249717593193,
+   "Other Romance": 0.028439275920391083,
+   "Slavic & Baltic": 0.024834342300891876,
+   "South Asian": 0.03480848670005798,
+   "Spanish & Catalan": 0.12459947168827057,
+   "Vietnamese": 0.20554666221141815
+  },
+  "dro_probe_nat_seed0": {
+   "African & Caribbean English": 0.42369213700294495,
+   "British Isles English": 0.21653848886489868,
+   "North American English": 0.005521651357412338,
+   "Other": 0.00044557260116562247,
+   "Other East & SE Asian": 0.010236923582851887,
+   "Other Romance": 0.003812494920566678,
+   "Slavic & Baltic": 0.003599541261792183,
+   "South Asian": 0.005724928807467222,
+   "Spanish & Catalan": 0.09673665463924408,
+   "Vietnamese": 0.2336915135383606
+  }
+ },
+ "cv": {
+  "many": {
+   "per_group_diff": {
+    "Australia": 0.7376986843105939,
+    "Canada": 0.6701302612755061,
+    "England": 0.8015478164731897,
+    "Hong Kong": 0.2144772117962472,
+    "India & South Asia": 0.5853738972710039,
+    "Ireland": 0.6210250654695094,
+    "Malaysia": 0.5281059792337987,
+    "New Zealand": 1.0071090047393367,
+    "Philippines": 0.520735303343998,
+    "Scotland": 0.27129292496608876,
+    "Singapore": 0.625253755582624,
+    "Southern Africa": 0.6347572482415511,
+    "United States": 0.6359806025916205,
+    "Wales": 0.4172571248622261
+   },
+   "erm_wer": {
+    "Australia": 10.29736101604685,
+    "Canada": 8.320156614712747,
+    "England": 12.474663718444814,
+    "Hong Kong": 20.31277926720286,
+    "India & South Asia": 12.927693956632863,
+    "Ireland": 10.894126449682005,
+    "Malaysia": 14.384174722520589,
+    "New Zealand": 9.906529752501317,
+    "Philippines": 15.38992408557626,
+    "Scotland": 14.74976797315628,
+    "Singapore": 17.19853836784409,
+    "Southern Africa": 11.674386687253389,
+    "United States": 9.579457826536292,
+    "Wales": 10.762084711069123
+   },
+   "summary_diff": {
+    "overall_wer": [
+     0.4762382193703618,
+     0.8639128400507984,
+     0.4444890047456712
+    ],
+    "worst_group_wer": [
+     -0.4825737265415547,
+     1.0187667560321718,
+     0.1072386058981245
+    ],
+    "gap_max_min": [
+     -0.8214036339280473,
+     -0.40431885499109393,
+     -0.14123665951863568
+    ]
+   },
+   "weights_vs_difficulty": {
+    "0": {
+     "top_q": [
+      [
+       "Malaysia",
+       0.0973549485206604
+      ],
+      [
+       "India & South Asia",
+       0.08934648334980011
+      ],
+      [
+       "Hong Kong",
+       0.07875224202871323
+      ]
+     ],
+     "difficulty~q": {
+      "rho": 0.5076923076923077,
+      "p": 0.06383915813376863
+     }
+    },
+    "1": {
+     "top_q": [
+      [
+       "Malaysia",
+       0.09738653898239136
+      ],
+      [
+       "India & South Asia",
+       0.09416672587394714
+      ],
+      [
+       "Philippines",
+       0.08937209099531174
+      ]
+     ],
+     "difficulty~q": {
+      "rho": 0.5296703296703297,
+      "p": 0.051416598137870716
+     }
+    },
+    "2": {
+     "top_q": [
+      [
+       "India & South Asia",
+       0.09794630855321884
+      ],
+      [
+       "Malaysia",
+       0.09686756134033203
+      ],
+      [
+       "United States",
+       0.08569702506065369
+      ]
+     ],
+     "difficulty~q": {
+      "rho": 0.08131868131868132,
+      "p": 0.7822747512440957
+     }
+    }
+   }
+  },
+  "nine": {
+   "per_group_diff": {
+    "Australia": 1.0419043273252715,
+    "Canada": 0.3840072283713571,
+    "England": 1.0779436152570485,
+    "Hong Kong": 0.5540661304736368,
+    "India & South Asia": 0.6595762222771862,
+    "Ireland": 0.3142536475869803,
+    "Malaysia": 0.11636233440744752,
+    "New Zealand": 0.7306477093206949,
+    "Philippines": 0.8908965430704555,
+    "Scotland": 0.17848218747768999,
+    "Singapore": 0.4384896467722295,
+    "Southern Africa": 0.4889346371590321,
+    "United States": 0.44518642181413476,
+    "Wales": 0.18894662257912165
+   },
+   "erm_wer": {
+    "Australia": 10.700433493041297,
+    "Canada": 8.598750094119419,
+    "England": 12.981389349548552,
+    "Hong Kong": 20.277033065236818,
+    "India & South Asia": 13.315194987220712,
+    "Ireland": 11.328095772540218,
+    "Malaysia": 15.619405656999641,
+    "New Zealand": 10.604265402843602,
+    "Philippines": 15.96085074345944,
+    "Scotland": 15.313771685585778,
+    "Singapore": 17.56394640682095,
+    "Southern Africa": 11.880253902899296,
+    "United States": 10.151840368868749,
+    "Wales": 11.580853408911983
+   },
+   "summary_diff": {
+    "overall_wer": [
+     0.7753492413608704,
+     0.43947597085756407,
+     0.40772675623287347
+    ],
+    "worst_group_wer": [
+     0.8310991957104552,
+     0.13404825737265424,
+     0.697050938337801
+    ],
+    "gap_max_min": [
+     0.22120536241476974,
+     0.021104954910490525,
+     0.26786638898157883
+    ]
+   },
+   "weights_vs_difficulty": {
+    "0": {
+     "top_q": [
+      [
+       "Southern Africa",
+       0.2113981395959854
+      ],
+      [
+       "India & South Asia",
+       0.09711477905511856
+      ],
+      [
+       "Scotland",
+       0.0835462212562561
+      ]
+     ],
+     "difficulty~q": {
+      "rho": 0.2923076923076923,
+      "p": 0.310526320385882
+     }
+    },
+    "1": {
+     "top_q": [
+      [
+       "Southern Africa",
+       0.19756662845611572
+      ],
+      [
+       "India & South Asia",
+       0.08795579522848129
+      ],
+      [
+       "Scotland",
+       0.0876644030213356
+      ]
+     ],
+     "difficulty~q": {
+      "rho": 0.35824175824175825,
+      "p": 0.208498124790767
+     }
+    },
+    "2": {
+     "top_q": [
+      [
+       "Southern Africa",
+       0.1904173195362091
+      ],
+      [
+       "India & South Asia",
+       0.0894988551735878
+      ],
+      [
+       "Scotland",
+       0.08098476380109787
+      ]
+     ],
+     "difficulty~q": {
+      "rho": 0.4065934065934066,
+      "p": 0.14910193900151347
+     }
+    }
+   }
+  }
+ },
+ "cv_zeroshot_overall": 12.736448098389145,
+ "variance_share": {
+  "erm_seed0": {
+   "accent": {
+    "share": 0.6106376595006011,
+    "chance": 0.5285026862024218,
+    "p": 0.3166833166833167,
+    "n_speakers": 18,
+    "n_levels": 10
+   },
+   "sex": {
+    "share": 0.30319531216602696,
+    "chance": 0.05580029905211294,
+    "p": 0.007992007992007992,
+    "n_speakers": 18,
+    "n_levels": 2
+   },
+   "accent_x_sex": {
+    "share": 0.9479126062122641,
+    "chance": 0.9422645243819495,
+    "p": 0.6623376623376623,
+    "n_speakers": 18,
+    "n_levels": 17
+   }
+  },
+  "erm_seed1": {
+   "accent": {
+    "share": 0.6928100613054661,
+    "chance": 0.5267931036743694,
+    "p": 0.17482517482517482,
+    "n_speakers": 18,
+    "n_levels": 10
+   },
+   "sex": {
+    "share": 0.25874456028925147,
+    "chance": 0.05612124631613503,
+    "p": 0.022977022977022976,
+    "n_speakers": 18,
+    "n_levels": 2
+   },
+   "accent_x_sex": {
+    "share": 0.9525150107664112,
+    "chance": 0.9419498083151402,
+    "p": 0.6113886113886113,
+    "n_speakers": 18,
+    "n_levels": 17
+   }
+  },
+  "erm_seed2": {
+   "accent": {
+    "share": 0.6776086201651877,
+    "chance": 0.5275943685479836,
+    "p": 0.1978021978021978,
+    "n_speakers": 18,
+    "n_levels": 10
+   },
+   "sex": {
+    "share": 0.2727304363007423,
+    "chance": 0.056184378257581276,
+    "p": 0.016983016983016984,
+    "n_speakers": 18,
+    "n_levels": 2
+   },
+   "accent_x_sex": {
+    "share": 0.957629635910411,
+    "chance": 0.9421165227204021,
+    "p": 0.5974025974025974,
+    "n_speakers": 18,
+    "n_levels": 17
+   }
+  },
+  "cv_erm_seed0": {
+   "accent": {
+    "share": 0.1842417136447767,
+    "chance": 0.04616353202929847,
+    "p": 0.000999000999000999,
+    "n_speakers": 280,
+    "n_levels": 14
+   },
+   "sex": {
+    "share": 0.0331188140375537,
+    "chance": 0.003918649689072363,
+    "p": 0.002997002997002997,
+    "n_speakers": 262,
+    "n_levels": 2
+   },
+   "accent_x_sex": {
+    "share": 0.21898076720071338,
+    "chance": 0.10368940548764502,
+    "p": 0.000999000999000999,
+    "n_speakers": 262,
+    "n_levels": 28
+   }
+  },
+  "cv_erm_seed1": {
+   "accent": {
+    "share": 0.1785337198189865,
+    "chance": 0.04602695419006697,
+    "p": 0.000999000999000999,
+    "n_speakers": 280,
+    "n_levels": 14
+   },
+   "sex": {
+    "share": 0.029193852253417838,
+    "chance": 0.003912763987250778,
+    "p": 0.004995004995004995,
+    "n_speakers": 262,
+    "n_levels": 2
+   },
+   "accent_x_sex": {
+    "share": 0.21065068556632227,
+    "chance": 0.10306439231801724,
+    "p": 0.001998001998001998,
+    "n_speakers": 262,
+    "n_levels": 28
+   }
+  },
+  "cv_erm_seed2": {
+   "accent": {
+    "share": 0.17485839191579255,
+    "chance": 0.045969452519088724,
+    "p": 0.000999000999000999,
+    "n_speakers": 280,
+    "n_levels": 14
+   },
+   "sex": {
+    "share": 0.03639051873096513,
+    "chance": 0.0039208567647919185,
+    "p": 0.002997002997002997,
+    "n_speakers": 262,
+    "n_levels": 2
+   },
+   "accent_x_sex": {
+    "share": 0.217849475568183,
+    "chance": 0.10365985546145869,
+    "p": 0.000999000999000999,
+    "n_speakers": 262,
+    "n_levels": 28
+   }
+  }
+ },
+ "whisper_clusters": {
+  "model": "openai/whisper-base",
+  "k": 10,
+  "layers": {
+   "0": {
+    "raw": {
+     "ari_accent": 0.022657776665118277,
+     "nmi_accent": 0.27310546775503947,
+     "ari_sex": 0.10073857209395169,
+     "nmi_sex": 0.2206210321511013,
+     "probe_acc": 0.19444444444444445,
+     "probe_majority": 0.16666666666666666
+    },
+    "sex_removed": {
+     "ari_accent": 0.006495814660189438,
+     "nmi_accent": 0.24482877228550462,
+     "ari_sex": 0.12826890845726144,
+     "nmi_sex": 0.25747027911545545,
+     "probe_acc": 0.2777777777777778,
+     "probe_majority": 0.16666666666666666
+    }
+   },
+   "1": {
+    "raw": {
+     "ari_accent": 0.03856487474023632,
+     "nmi_accent": 0.30131286411136643,
+     "ari_sex": 0.1476868209007858,
+     "nmi_sex": 0.33085261676104416,
+     "probe_acc": 0.3055555555555556,
+     "probe_majority": 0.16666666666666666
+    },
+    "sex_removed": {
+     "ari_accent": 0.008781093248222615,
+     "nmi_accent": 0.2665894447340348,
+     "ari_sex": 0.18295309508615187,
+     "nmi_sex": 0.3492061277541038,
+     "probe_acc": 0.3888888888888889,
+     "probe_majority": 0.16666666666666666
+    }
+   },
+   "2": {
+    "raw": {
+     "ari_accent": 0.029458818166206595,
+     "nmi_accent": 0.2919545215049471,
+     "ari_sex": 0.17006983704689058,
+     "nmi_sex": 0.33654945539810394,
+     "probe_acc": 0.3055555555555556,
+     "probe_majority": 0.16666666666666666
+    },
+    "sex_removed": {
+     "ari_accent": 0.017739472909045886,
+     "nmi_accent": 0.274268594714651,
+     "ari_sex": 0.19493441881501583,
+     "nmi_sex": 0.38365398786659805,
+     "probe_acc": 0.3055555555555556,
+     "probe_majority": 0.16666666666666666
+    }
+   },
+   "3": {
+    "raw": {
+     "ari_accent": 0.019892917707827733,
+     "nmi_accent": 0.2644981283056132,
+     "ari_sex": 0.22109617098245754,
+     "nmi_sex": 0.42303607000930094,
+     "probe_acc": 0.5555555555555556,
+     "probe_majority": 0.16666666666666666
+    },
+    "sex_removed": {
+     "ari_accent": 0.07919982255769228,
+     "nmi_accent": 0.341054120120672,
+     "ari_sex": 0.1430813427674629,
+     "nmi_sex": 0.29899570766157935,
+     "probe_acc": 0.5555555555555556,
+     "probe_majority": 0.16666666666666666
+    }
+   },
+   "4": {
+    "raw": {
+     "ari_accent": 0.023591805274544325,
+     "nmi_accent": 0.2943909540035773,
+     "ari_sex": 0.09518553733020392,
+     "nmi_sex": 0.22812310831918672,
+     "probe_acc": 0.5555555555555556,
+     "probe_majority": 0.16666666666666666
+    },
+    "sex_removed": {
+     "ari_accent": 0.07734859341799527,
+     "nmi_accent": 0.34772473411015076,
+     "ari_sex": 0.12476053639846743,
+     "nmi_sex": 0.24471743213865643,
+     "probe_acc": 0.5555555555555556,
+     "probe_majority": 0.16666666666666666
+    }
+   },
+   "5": {
+    "raw": {
+     "ari_accent": 0.03724769031150308,
+     "nmi_accent": 0.3031063402615074,
+     "ari_sex": 0.07262034647010299,
+     "nmi_sex": 0.19837453134528762,
+     "probe_acc": 0.5,
+     "probe_majority": 0.16666666666666666
+    },
+    "sex_removed": {
+     "ari_accent": 0.03658652766645335,
+     "nmi_accent": 0.26216957063337876,
+     "ari_sex": 0.15502691208718186,
+     "nmi_sex": 0.2903094358698272,
+     "probe_acc": 0.5277777777777778,
+     "probe_majority": 0.16666666666666666
+    }
+   },
+   "6": {
+    "raw": {
+     "ari_accent": 0.02109065959281199,
+     "nmi_accent": 0.255519185470347,
+     "ari_sex": 0.05435599385552504,
+     "nmi_sex": 0.1408653664922436,
+     "probe_acc": 0.4444444444444444,
+     "probe_majority": 0.16666666666666666
+    },
+    "sex_removed": {
+     "ari_accent": 0.04210664061073824,
+     "nmi_accent": 0.2940437589076324,
+     "ari_sex": 0.18847401733950322,
+     "nmi_sex": 0.34059980438441434,
+     "probe_acc": 0.4722222222222222,
+     "probe_majority": 0.16666666666666666
+    }
+   }
+  },
+  "ecapa": {
+   "raw": {
+    "ari_accent": 0.04028133242160789,
+    "nmi_accent": 0.2848936182037802,
+    "ari_sex": 0.1621326806167108,
+    "nmi_sex": 0.382037444520362,
+    "probe_acc": 0.4166666666666667,
+    "probe_majority": 0.16666666666666666
+   },
+   "sex_removed": {
+    "ari_accent": 0.04081222112538959,
+    "nmi_accent": 0.29746472806616914,
+    "ari_sex": 0.019639108134683357,
+    "nmi_sex": 0.10939508605551092,
+    "probe_acc": 0.4166666666666667,
+    "probe_majority": 0.16666666666666666
+   }
+  }
+ },
+ "ecapa_cluster_ari": {
+  "edacc": {
+   "raw": 0.04,
+   "sex_removed": 0.041
+  },
+  "cv": {
+   "raw": 0.057,
+   "sex_removed": 0.052
+  },
+  "note": "from cluster.py logs (k = number of true groups)"
+ },
+ "speaker_count_test": {
+  "spk3_seed0": [
+   0.7359408901659563,
+   -0.5102040816326507,
+   1.1805389935606954
+  ],
+  "spk3_seed1": [
+   0.6039992963114997,
+   5.867346938775505,
+   1.0135940853803973
+  ],
+  "cap60_seed0": [
+   0.06743681463672146,
+   1.7857142857142847,
+   0.0
+  ],
+  "cap60_seed1": [
+   1.1141734592153867,
+   1.7857142857142847,
+   1.514428809921295
+  ]
+ },
+ "loss_gaps": {
+  "dro_true_seed1": {
+   "best_step": 1000,
+   "gap_500": {
+    "African & Caribbean English": -0.19711899757385254,
+    "British Isles English": -0.009317934513092041,
+    "North American English": 0.10318565368652344,
+    "Other": -0.16319489479064941,
+    "Other East & SE Asian": 0.024246811866760254,
+    "Other Romance": -0.010701417922973633,
+    "Slavic & Baltic": 0.10289889574050903,
+    "South Asian": 0.34869569540023804,
+    "Spanish & Catalan": 0.005281031131744385,
+    "Vietnamese": 0.3666425347328186
+   },
+   "mean_gap_500": 0.05706173777580261,
+   "gap_1000": {
+    "African & Caribbean English": -0.08685171604156494,
+    "British Isles English": 0.05349445343017578,
+    "North American English": 0.27378174662590027,
+    "Other": -0.07714051008224487,
+    "Other East & SE Asian": 0.09057915210723877,
+    "Other Romance": 0.054115235805511475,
+    "Slavic & Baltic": 0.22059249877929688,
+    "South Asian": 0.4844323694705963,
+    "Spanish & Catalan": 0.17973238229751587,
+    "Vietnamese": 0.6025198400020599
+   },
+   "mean_gap_1000": 0.17952554523944855
+  },
+  "dro_true_seed2": {
+   "best_step": 750,
+   "gap_500": {
+    "African & Caribbean English": -0.10671824216842651,
+    "British Isles English": -0.02888578176498413,
+    "North American English": -0.06394284963607788,
+    "Other": -0.018161416053771973,
+    "Other East & SE Asian": -0.032882511615753174,
+    "Other Romance": 0.08470231294631958,
+    "Slavic & Baltic": 0.18018728494644165,
+    "South Asian": 0.24208950996398926,
+    "Spanish & Catalan": 0.005814790725708008,
+    "Vietnamese": 0.44191718101501465
+   },
+   "mean_gap_500": 0.07041202783584595,
+   "gap_1000": {
+    "African & Caribbean English": 0.04269891977310181,
+    "British Isles English": 0.08081406354904175,
+    "North American English": 0.0772753655910492,
+    "Other": 0.06171900033950806,
+    "Other East & SE Asian": 0.07202917337417603,
+    "Other Romance": 0.15673542022705078,
+    "Slavic & Baltic": 0.2554611563682556,
+    "South Asian": 0.3702515661716461,
+    "Spanish & Catalan": 0.16146063804626465,
+    "Vietnamese": 0.7039319574832916
+   },
+   "mean_gap_1000": 0.19823772609233856
+  },
+  "erm_bal_seed0": {
+   "best_step": 1000,
+   "gap_500": {
+    "African & Caribbean English": -0.23632818460464478,
+    "British Isles English": -0.010539770126342773,
+    "North American English": -0.051149725914001465,
+    "Other": 0.011439800262451172,
+    "Other East & SE Asian": 0.0827484130859375,
+    "Other Romance": 0.009627044200897217,
+    "Slavic & Baltic": 0.11990535259246826,
+    "South Asian": 0.3485800623893738,
+    "Spanish & Catalan": -0.1100846529006958,
+    "Vietnamese": 0.45263099670410156
+   },
+   "mean_gap_500": 0.06168293356895447,
+   "gap_1000": {
+    "African & Caribbean English": -0.133591890335083,
+    "British Isles English": 0.1398886740207672,
+    "North American English": 0.18729954957962036,
+    "Other": 0.1938224732875824,
+    "Other East & SE Asian": 0.24156337976455688,
+    "Other Romance": 0.18215402960777283,
+    "Slavic & Baltic": 0.24872368574142456,
+    "South Asian": 0.4872821569442749,
+    "Spanish & Catalan": 0.08812057971954346,
+    "Vietnamese": 0.7581995725631714
+   },
+   "mean_gap_1000": 0.2393462210893631
+  },
+  "erm_bal_seed1": {
+   "best_step": 500,
+   "gap_500": {
+    "African & Caribbean English": -0.18819653987884521,
+    "British Isles English": 0.007038593292236328,
+    "North American English": 0.09728419780731201,
+    "Other": -0.14247184991836548,
+    "Other East & SE Asian": 0.029576420783996582,
+    "Other Romance": 0.02399653196334839,
+    "Slavic & Baltic": 0.11174243688583374,
+    "South Asian": 0.355674684047699,
+    "Spanish & Catalan": 0.002480804920196533,
+    "Vietnamese": 0.3565179109573364
+   },
+   "mean_gap_500": 0.06536431908607483,
+   "gap_1000": {
+    "African & Caribbean English": -0.09365653991699219,
+    "British Isles English": 0.08679759502410889,
+    "North American English": 0.36985766887664795,
+    "Other": -0.02646923065185547,
+    "Other East & SE Asian": 0.15240320563316345,
+    "Other Romance": 0.1360592544078827,
+    "Slavic & Baltic": 0.2474575936794281,
+    "South Asian": 0.5940987169742584,
+    "Spanish & Catalan": 0.1902809739112854,
+    "Vietnamese": 0.6150498986244202
+   },
+   "mean_gap_1000": 0.22718791365623475
+  },
+  "erm_bal_seed2": {
+   "best_step": 1250,
+   "gap_500": {
+    "African & Caribbean English": -0.10720223188400269,
+    "British Isles English": -0.01422041654586792,
+    "North American English": -0.024653881788253784,
+    "Other": 0.03445008397102356,
+    "Other East & SE Asian": -0.019204258918762207,
+    "Other Romance": 0.10419291257858276,
+    "Slavic & Baltic": 0.18727469444274902,
+    "South Asian": 0.2706202268600464,
+    "Spanish & Catalan": 0.018157780170440674,
+    "Vietnamese": 0.44703108072280884
+   },
+   "mean_gap_500": 0.08964459896087647,
+   "gap_1000": {
+    "African & Caribbean English": 0.028157174587249756,
+    "British Isles English": 0.10090243816375732,
+    "North American English": 0.15779799222946167,
+    "Other": 0.16260308027267456,
+    "Other East & SE Asian": 0.10893765091896057,
+    "Other Romance": 0.22783979773521423,
+    "Slavic & Baltic": 0.30381008982658386,
+    "South Asian": 0.39978641271591187,
+    "Spanish & Catalan": 0.17692536115646362,
+    "Vietnamese": 0.7215242385864258
+   },
+   "mean_gap_1000": 0.2388284236192703
+  },
+  "erm_spk3_seed0": {
+   "best_step": 500,
+   "gap_500": {
+    "African & Caribbean English": -0.14294785261154175,
+    "British Isles English": -0.001471102237701416,
+    "North American English": -0.02114081382751465,
+    "Other": 0.010350167751312256,
+    "Other East & SE Asian": 0.1617458164691925,
+    "Other Romance": -0.030401110649108887,
+    "Slavic & Baltic": 0.28543826937675476,
+    "South Asian": 0.3730704188346863,
+    "Spanish & Catalan": 0.07135194540023804,
+    "Vietnamese": 0.3691808581352234
+   },
+   "mean_gap_500": 0.10751765966415405,
+   "gap_1000": {
+    "African & Caribbean English": 0.24525973200798035,
+    "British Isles English": 0.41982224583625793,
+    "North American English": 0.3019252419471741,
+    "Other": 0.28347721695899963,
+    "Other East & SE Asian": 0.46991731226444244,
+    "Other Romance": 0.26057225465774536,
+    "Slavic & Baltic": 0.5535767823457718,
+    "South Asian": 0.7070717960596085,
+    "Spanish & Catalan": 0.39594244956970215,
+    "Vietnamese": 0.7944190800189972
+   },
+   "mean_gap_1000": 0.4431984111666679
+  },
+  "dro_true_spk3_seed0": {
+   "best_step": 500,
+   "gap_500": {
+    "African & Caribbean English": -0.1899297833442688,
+    "British Isles English": 0.07296198606491089,
+    "North American English": 0.30352452397346497,
+    "Other": 0.027878016233444214,
+    "Other East & SE Asian": 0.20007658004760742,
+    "Other Romance": 0.2124405801296234,
+    "Slavic & Baltic": 0.26855409145355225,
+    "South Asian": 0.355155348777771,
+    "Spanish & Catalan": 0.09886479377746582,
+    "Vietnamese": 0.5746786594390869
+   },
+   "mean_gap_500": 0.19242047965526582,
+   "gap_1000": {
+    "African & Caribbean English": 0.07465898990631104,
+    "British Isles English": 0.39214640855789185,
+    "North American English": 0.388192817568779,
+    "Other": 0.17139515280723572,
+    "Other East & SE Asian": 0.33792752027511597,
+    "Other Romance": 0.4077659845352173,
+    "Slavic & Baltic": 0.45490002632141113,
+    "South Asian": 0.4972180724143982,
+    "Spanish & Catalan": 0.3656563460826874,
+    "Vietnamese": 0.9618118405342102
+   },
+   "mean_gap_1000": 0.4051673159003258
+  },
+  "erm_cap60_seed0": {
+   "best_step": 500,
+   "gap_500": {
+    "African & Caribbean English": -0.0681079626083374,
+    "British Isles English": 0.09706377983093262,
+    "North American English": -0.0695657730102539,
+    "Other": 0.006637245416641235,
+    "Other East & SE Asian": 0.18333885073661804,
+    "Other Romance": 0.004051923751831055,
+    "Slavic & Baltic": 0.23870974779129028,
+    "South Asian": 0.35318583250045776,
+    "Spanish & Catalan": -0.013523697853088379,
+    "Vietnamese": 0.42921125888824463
+   },
+   "mean_gap_500": 0.1161001205444336,
+   "gap_1000": {
+    "African & Caribbean English": 0.25724872946739197,
+    "British Isles English": 0.44309723377227783,
+    "North American English": 0.24300965666770935,
+    "Other": 0.25807952880859375,
+    "Other East & SE Asian": 0.42795753479003906,
+    "Other Romance": 0.3253040611743927,
+    "Slavic & Baltic": 0.5620038062334061,
+    "South Asian": 0.6290234625339508,
+    "Spanish & Catalan": 0.31743282079696655,
+    "Vietnamese": 0.8591585159301758
+   },
+   "mean_gap_1000": 0.4322315350174904
+  },
+  "dro_true_cap60_seed0": {
+   "best_step": 250,
+   "gap_500": {
+    "African & Caribbean English": -0.0334816575050354,
+    "British Isles English": 0.10076653957366943,
+    "North American English": 0.13083750009536743,
+    "Other": 0.1297890543937683,
+    "Other East & SE Asian": 0.2192627489566803,
+    "Other Romance": 0.10067436099052429,
+    "Slavic & Baltic": 0.24758657813072205,
+    "South Asian": 0.4339038133621216,
+    "Spanish & Catalan": 0.0459173321723938,
+    "Vietnamese": 0.5801216959953308
+   },
+   "mean_gap_500": 0.19553779661655427,
+   "gap_1000": {
+    "African & Caribbean English": 0.21526211500167847,
+    "British Isles English": 0.260323703289032,
+    "North American English": 0.35151219367980957,
+    "Other": 0.2631421536207199,
+    "Other East & SE Asian": 0.439645916223526,
+    "Other Romance": 0.2697806656360626,
+    "Slavic & Baltic": 0.448239266872406,
+    "South Asian": 0.650854766368866,
+    "Spanish & Catalan": 0.30802208185195923,
+    "Vietnamese": 0.9748060256242752
+   },
+   "mean_gap_1000": 0.4181588888168335
+  },
+  "erm_spk3_seed1": {
+   "best_step": 500,
+   "gap_500": {
+    "African & Caribbean English": -0.06298184394836426,
+    "British Isles English": 0.03616887331008911,
+    "North American English": 0.02331763505935669,
+    "Other": -0.1011548638343811,
+    "Other East & SE Asian": 0.10299861431121826,
+    "Other Romance": -0.015490829944610596,
+    "Slavic & Baltic": 0.274265855550766,
+    "South Asian": 0.5069177746772766,
+    "Spanish & Catalan": 0.1131434440612793,
+    "Vietnamese": 0.20339184999465942
+   },
+   "mean_gap_500": 0.10805765092372895,
+   "gap_1000": {
+    "African & Caribbean English": 0.3779565393924713,
+    "British Isles English": 0.39299267530441284,
+    "North American English": 0.4232020974159241,
+    "Other": 0.16607175767421722,
+    "Other East & SE Asian": 0.4063149690628052,
+    "Other Romance": 0.33917829394340515,
+    "Slavic & Baltic": 0.6172603815793991,
+    "South Asian": 0.8204589635133743,
+    "Spanish & Catalan": 0.5050354897975922,
+    "Vietnamese": 0.7047683298587799
+   },
+   "mean_gap_1000": 0.47532394975423814
+  },
+  "dro_true_spk3_seed1": {
+   "best_step": 500,
+   "gap_500": {
+    "African & Caribbean English": -0.04531198740005493,
+    "British Isles English": 0.10951781272888184,
+    "North American English": 0.33368414640426636,
+    "Other": -0.0875893235206604,
+    "Other East & SE Asian": 0.07673770189285278,
+    "Other Romance": 0.2375628650188446,
+    "Slavic & Baltic": 0.30693545937538147,
+    "South Asian": 0.4354749321937561,
+    "Spanish & Catalan": 0.18530291318893433,
+    "Vietnamese": 0.4418928027153015
+   },
+   "mean_gap_500": 0.19942073225975038,
+   "gap_1000": {
+    "African & Caribbean English": 0.24991190433502197,
+    "British Isles English": 0.3793012201786041,
+    "North American English": 0.5583180487155914,
+    "Other": 0.06993073225021362,
+    "Other East & SE Asian": 0.3150181472301483,
+    "Other Romance": 0.45593418180942535,
+    "Slavic & Baltic": 0.44913429021835327,
+    "South Asian": 0.7029910087585449,
+    "Spanish & Catalan": 0.4357911944389343,
+    "Vietnamese": 0.8924967497587204
+   },
+   "mean_gap_1000": 0.4508827477693558
+  },
+  "erm_cap60_seed1": {
+   "best_step": 500,
+   "gap_500": {
+    "African & Caribbean English": 0.016397476196289062,
+    "British Isles English": 0.10020244121551514,
+    "North American English": 0.06285989284515381,
+    "Other": -0.08404615521430969,
+    "Other East & SE Asian": 0.12457197904586792,
+    "Other Romance": 0.04887118935585022,
+    "Slavic & Baltic": 0.22767627239227295,
+    "South Asian": 0.36011064052581787,
+    "Spanish & Catalan": 0.09977114200592041,
+    "Vietnamese": 0.36369216442108154
+   },
+   "mean_gap_500": 0.13201070427894593,
+   "gap_1000": {
+    "African & Caribbean English": 0.3556274473667145,
+    "British Isles English": 0.4106857478618622,
+    "North American English": 0.4398207366466522,
+    "Other": 0.16641397774219513,
+    "Other East & SE Asian": 0.3200742304325104,
+    "Other Romance": 0.28340426087379456,
+    "Slavic & Baltic": 0.5388063490390778,
+    "South Asian": 0.7393175959587097,
+    "Spanish & Catalan": 0.45899441838264465,
+    "Vietnamese": 0.7625701725482941
+   },
+   "mean_gap_1000": 0.4475714936852455
+  },
+  "dro_true_cap60_seed1": {
+   "best_step": 250,
+   "gap_500": {
+    "African & Caribbean English": 0.0002282857894897461,
+    "British Isles English": 0.0635949969291687,
+    "North American English": 0.23924830555915833,
+    "Other": 0.007532775402069092,
+    "Other East & SE Asian": 0.11444276571273804,
+    "Other Romance": 0.07198837399482727,
+    "Slavic & Baltic": 0.213559091091156,
+    "South Asian": 0.5180067420005798,
+    "Spanish & Catalan": 0.11941498517990112,
+    "Vietnamese": 0.5854318737983704
+   },
+   "mean_gap_500": 0.19334481954574584,
+   "gap_1000": {
+    "African & Caribbean English": 0.2763308584690094,
+    "British Isles English": 0.31779971718788147,
+    "North American English": 0.48338180780410767,
+    "Other": 0.10489499568939209,
+    "Other East & SE Asian": 0.3241598606109619,
+    "Other Romance": 0.3120877742767334,
+    "Slavic & Baltic": 0.4935678541660309,
+    "South Asian": 0.7453222870826721,
+    "Spanish & Catalan": 0.4261137843132019,
+    "Vietnamese": 0.8634996116161346
+   },
+   "mean_gap_1000": 0.43471585512161254
+  },
+  "erm_specaug_seed0": {
+   "best_step": 2250,
+   "gap_500": {
+    "African & Caribbean English": -0.3788614869117737,
+    "British Isles English": -0.207322359085083,
+    "North American English": -0.20675021409988403,
+    "Other": -0.12260842323303223,
+    "Other East & SE Asian": -0.14833998680114746,
+    "Other Romance": -0.11700516939163208,
+    "Slavic & Baltic": 0.07072925567626953,
+    "South Asian": 0.18182134628295898,
+    "Spanish & Catalan": -0.24760013818740845,
+    "Vietnamese": 0.08988326787948608
+   },
+   "mean_gap_500": -0.10860539078712464,
+   "gap_1000": {
+    "African & Caribbean English": -0.18912827968597412,
+    "British Isles English": -0.03762274980545044,
+    "North American English": -0.1652962565422058,
+    "Other": -0.10940465331077576,
+    "Other East & SE Asian": 0.05436968803405762,
+    "Other Romance": -0.011546730995178223,
+    "Slavic & Baltic": 0.11697089672088623,
+    "South Asian": 0.17674249410629272,
+    "Spanish & Catalan": -0.05621558427810669,
+    "Vietnamese": 0.40055668354034424
+   },
+   "mean_gap_1000": 0.017942550778388976
+  },
+  "dro_true_specaug_seed0": {
+   "best_step": 1500,
+   "gap_500": {
+    "African & Caribbean English": -0.3415753245353699,
+    "British Isles English": -0.16892659664154053,
+    "North American English": -0.15851637721061707,
+    "Other": -0.07855856418609619,
+    "Other East & SE Asian": -0.03322356939315796,
+    "Other Romance": -0.09408754110336304,
+    "Slavic & Baltic": 0.0009602904319763184,
+    "South Asian": 0.22051388025283813,
+    "Spanish & Catalan": -0.2503729462623596,
+    "Vietnamese": 0.28612667322158813
+   },
+   "mean_gap_500": -0.06176600754261017,
+   "gap_1000": {
+    "African & Caribbean English": -0.21596688032150269,
+    "British Isles English": -0.016194820404052734,
+    "North American English": -0.012355804443359375,
+    "Other": 0.01152697205543518,
+    "Other East & SE Asian": 0.09897428750991821,
+    "Other Romance": 0.03763556480407715,
+    "Slavic & Baltic": 0.08876484632492065,
+    "South Asian": 0.29973304271698,
+    "Spanish & Catalan": -0.06746888160705566,
+    "Vietnamese": 0.5890079140663147
+   },
+   "mean_gap_1000": 0.08136562407016754
+  }
+ }
+}

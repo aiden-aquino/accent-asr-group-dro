@@ -217,20 +217,139 @@ def section_variance():
     summary["cause5"] = out
 
 
+def _share(wer, label, n_perm=1000, seed=0):
+    """Between-label share of per-speaker WER variance, with a shuffled-label baseline."""
+    keys = [k for k in wer if label.get(k)]
+    vals = np.array([wer[k] for k in keys])
+    labs = [label[k] for k in keys]
+    tot = ((vals - vals.mean()) ** 2).sum()
+
+    def between(ls):
+        by = defaultdict(list)
+        for lab, v in zip(ls, vals):
+            by[lab].append(v)
+        return sum(len(v) * (np.mean(v) - vals.mean()) ** 2 for v in by.values()) / tot
+
+    obs = between(labs)
+    rng = np.random.default_rng(seed)
+    perm = np.array([between(rng.permutation(labs)) for _ in range(n_perm)])
+    return {"share": float(obs), "chance": float(perm.mean()), "p": float((np.sum(perm >= obs) + 1) / (n_perm + 1)),
+            "n_speakers": len(keys), "n_levels": len(set(labs))}
+
+
+def section_sex():
+    """Does sex explain more of who Whisper struggles with than accent does?"""
+    import csv
+    print("\n== Cause 5b: accent vs. sex as sources of per-speaker difficulty (ERM test) ==")
+    out = {}
+    sets = [("edacc", ROOT / "metadata" / "speakers.csv", "speaker", "gender", None,
+             [f"erm_seed{s}" for s in range(3)]),
+            ("cv", ROOT / "data" / "cv" / "metadata" / "speakers.csv", "speaker", "gender", "group",
+             ["cv_erm_seed0", "cv_erm_seed1", "cv_erm_seed2"])]
+    for name, path, kcol, scol, gcol, runs in sets:
+        if not path.exists():
+            continue
+        rows = list(csv.DictReader(open(path, encoding="utf-8")))
+        sex = {r[kcol]: r[scol] for r in rows if r[scol] in ("male", "female")}
+        acc = group_of() if gcol is None else {r[kcol]: r[gcol] for r in rows}
+        both = {k: f"{acc[k]}|{sex[k]}" for k in sex if k in acc}
+        for run in runs:
+            if not have(run):
+                continue
+            wer = {k: e / w for k, (e, w) in spk_counts(run).items() if w > 0}
+            r = {"accent": _share(wer, acc), "sex": _share(wer, sex), "accent_x_sex": _share(wer, both)}
+            out[run] = r
+            print(f"  {run}: " + "; ".join(f"{k} {v['share']:.2f} (chance {v['chance']:.2f}, p={v['p']:.3f}, "
+                                            f"{v['n_speakers']} spk)" for k, v in r.items()))
+    summary["cause5_sex"] = out
+
+
+def section_weights():
+    """What do DRO's group weights follow: real difficulty, or training-group size?"""
+    import csv
+    from collections import Counter
+    from scipy.stats import spearmanr
+    print("\n== Cause 2b: what DRO's weights track (weights and training loss at the selected step) ==")
+    out = {}
+
+    def corr(x, y):
+        r = spearmanr(x, y)
+        return {"rho": float(r.statistic), "p": float(r.pvalue)}
+
+    # EdAcc: unequal group sizes
+    sp = json.loads((ROOT / "metadata" / "split.json").read_text(encoding="utf-8"))
+    utt = {r["speaker"]: int(r["n_utts"]) for r in csv.DictReader(open(ROOT / "metadata" / "speakers.csv", encoding="utf-8"))}
+    nspk = Counter(sp["group"][s] for s in sp["train"])
+    nutt = Counter()
+    for s in sp["train"]:
+        nutt[sp["group"][s]] += utt.get(s, 0)
+    runs = [f"dro_true_seed{s}" for s in range(3) if log(f"dro_true_seed{s}")
+            and "train_per_group" in best_entry(log(f"dro_true_seed{s}"))]
+    erm = [f"erm_seed{s}" for s in range(3) if have(f"erm_seed{s}")]
+    if runs and erm:
+        G = sorted(nspk)
+        hard = {g: np.mean([res(r)["by_group"][g]["wer"] for r in erm]) for g in G}
+        bs = [best_entry(log(r)) for r in runs]
+        q = {g: np.mean([b["q"][g] for b in bs]) for g in G}
+        tl = {g: np.mean([b["train_per_group"][g] for b in bs]) for g in G}
+        vl = {g: np.mean([b["val_per_group"][g] for b in bs]) for g in G}
+        print(f"  EdAcc ({', '.join(runs)}; difficulty = ERM test WER over {len(erm)} seeds)")
+        print(f"  {'group':<28} train spk  utts  ERM WER  DRO q  train loss  val loss")
+        for g in sorted(G, key=lambda g: -hard[g]):
+            print(f"  {g:<28} {nspk[g]:>9} {nutt[g]:>5} {100 * hard[g]:>8.1f} {q[g]:>6.3f} {tl[g]:>11.3f} {vl[g]:>9.3f}")
+        c = {"train_spk~train_loss": corr([nspk[g] for g in G], [tl[g] for g in G]),
+             "train_utts~train_loss": corr([nutt[g] for g in G], [tl[g] for g in G]),
+             "train_loss~q": corr([tl[g] for g in G], [q[g] for g in G]),
+             "train_spk~q": corr([nspk[g] for g in G], [q[g] for g in G]),
+             "difficulty~q": corr([hard[g] for g in G], [q[g] for g in G]),
+             "val_loss~q": corr([vl[g] for g in G], [q[g] for g in G])}
+        for k, v in c.items():
+            print(f"    Spearman {k:<22} {v['rho']:+.2f} (p={v['p']:.4f})")
+        out["edacc"] = {"runs": runs, "per_group": {g: {"train_spk": nspk[g], "train_utts": nutt[g], "erm_wer": hard[g],
+                                                        "q": q[g], "train_loss": tl[g], "val_loss": vl[g]} for g in G},
+                        "corr": c}
+    # Common Voice: many speakers (up to 120/group) vs. exactly 9/group at matched audio
+    for tag, label in [("", "many speakers"), ("_few", "9 speakers/group")]:
+        rows = {}
+        for s in range(3):
+            r, e = f"cv_dro_true{tag}_seed{s}", f"cv_erm{tag}_seed{s}"
+            if not (log(r) and have(e)):
+                continue
+            q = best_entry(log(r))["q"]
+            G = sorted(q)
+            rows[s] = {"top_q": sorted(q.items(), key=lambda kv: -kv[1])[:3],
+                       "difficulty~q": corr([res(e)["by_group"][g]["wer"] for g in G], [q[g] for g in G])}
+            c = rows[s]["difficulty~q"]
+            print(f"  CV {label:<17} seed {s}: Spearman(difficulty, q) {c['rho']:+.2f} (p={c['p']:.3f}); top q: "
+                  + ", ".join(f"{g} {v:.3f}" for g, v in rows[s]["top_q"]))
+        out[f"cv{tag}"] = rows
+    summary["cause2b"] = out
+
+
 def section_memorization():
-    print("\n== Cause 1a: train-vs-val loss gap per group at the selected step ==")
+    print("\n== Cause 1a: train-vs-val loss gap per group (val - train; larger = fits training speakers more) ==")
+    print("  (train loss is averaged over the steps since the previous eval, so the first eval (step 250)")
+    print("   still includes the high starting loss: runs are compared at the same steps, 500 and 1000)")
     out = {}
     for run in ["dro_true_seed1", "dro_true_seed2", "erm_bal_seed0", "erm_bal_seed1", "erm_bal_seed2",
-                "erm_spk3_seed0", "dro_true_spk3_seed0", "erm_cap60_seed0", "dro_true_cap60_seed0"]:
+                "erm_spk3_seed0", "dro_true_spk3_seed0", "erm_cap60_seed0", "dro_true_cap60_seed0",
+                "erm_spk3_seed1", "dro_true_spk3_seed1", "erm_cap60_seed1", "dro_true_cap60_seed1",
+                "erm_specaug_seed0", "dro_true_specaug_seed0", "erm_frozen_seed0", "dro_true_frozen_seed0"]:
         lg = log(run)
         if not lg or "train_per_group" not in lg["history"][0]:
             continue
-        b = best_entry(lg)
-        gap = {g: b["val_per_group"][g] - b["train_per_group"][g] for g in b["val_per_group"]
-               if b["train_count_per_group"].get(g, 0) > 0}
-        out[run] = {"gap": gap, "mean_gap": st.mean(gap.values())}
-        print(f"  {run:<24} mean (val - train) loss gap {st.mean(gap.values()):+.3f}; largest: "
-              + ", ".join(f"{g} {v:+.2f}" for g, v in sorted(gap.items(), key=lambda kv: -kv[1])[:3]))
+        r, parts = {"best_step": lg["best_step"]}, [f"best step {lg['best_step']:>4}"]
+        for step in (500, 1000):
+            h = next((h for h in lg["history"] if h["step"] == step), None)
+            if not h:
+                continue
+            gap = {g: h["val_per_group"][g] - h["train_per_group"][g] for g in h["val_per_group"]
+                   if h["train_count_per_group"].get(g, 0) > 0}
+            r[f"gap_{step}"], r[f"mean_gap_{step}"] = gap, st.mean(gap.values())
+            top = sorted(gap.items(), key=lambda kv: -kv[1])[:2]
+            parts.append(f"@{step} {st.mean(gap.values()):+.3f} (" + ", ".join(f"{g} {v:+.2f}" for g, v in top) + ")")
+        out[run] = r
+        print(f"  {run:<24} " + "; ".join(parts))
     summary["cause1a"] = out
 
     print("\n== Cause 1b: speaker count at matched audio (DRO true - ERM, positive = DRO worse) ==")
@@ -267,6 +386,8 @@ def main():
     section_wrong_groups()
     section_loss_vs_wer()
     section_variance()
+    section_sex()
+    section_weights()
     section_memorization()
     section_steps()
     (OUT / "analysis").mkdir(parents=True, exist_ok=True)
