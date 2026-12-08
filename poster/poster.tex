@@ -1,7 +1,7 @@
 % poster.tex -- MOCKUP of our CS 445 poster (36in x 24in landscape). Draft for the 12/10 peer review.
 % LAYOUT is the point of this file. Every text block is a DRAFT placeholder carrying the right numbers
 % (from docs/findings.md / figures/story_data.json): rewrite the wording in your own words.
-% Build: latexmk -pdf poster.tex   (Overleaf: upload this file + the figures/ folder, then fix \graphicspath)
+% Build: latexmk -pdf poster.tex   (Overleaf: New Project > Upload Project > poster_overleaf.zip)
 % LaTeX: \% for percent, \& for ampersand, --- for dashes.
 \documentclass[17pt, margin=0in, innermargin=0.5in, blockverticalspace=0.3in, colspace=0.45in, subcolspace=0in]{tikzposter}
 \geometry{paperwidth=36in, paperheight=24in}
@@ -17,7 +17,7 @@
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{qrcode}
-\graphicspath{{../figures/}}
+\graphicspath{{figures/}{../figures/}}  % figures/ in Overleaf, ../figures/ in the repo
 \setlist{nosep, leftmargin=1em, itemsep=0.2em}
 
 % Colours match the figures: blue = Group DRO, gray = ERM baselines.
