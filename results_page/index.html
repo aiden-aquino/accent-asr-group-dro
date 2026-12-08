@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Group DRO doesn't close accent gaps in Whisper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a research group's results sheet: plain, exact, numbers with seeds and caveats.
+   IDEA: a lab's ruled results ledger: each claim is a heading, the evidence sits under it.
+   PICTURE: the charts themselves, drawn natively; the headline result opens the story.
+   COLOUR and TYPE: stone ground, white panels, brick for Group DRO, gray for ERM baselines, ink blue only for a second series. Schibsted Grotesk.
+   LAYOUT: one 1100px column; hero numbers in a ruled row; chart pairs side by side above 760px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fbfaf8,#201d1a);--ink:light-dark(#151311,#ece8e2);
+--mute:light-dark(#5c574f,#a7a197);--rule:light-dark(#cdc7be,#3a352f);--grid:light-dark(#e6e1da,#2c2824);
+--dro:light-dark(#c2361d,#f0704f);--erm:light-dark(#8a847b,#8f8981);--alt:light-dark(#2a5d8c,#7fb1df);--tint:light-dark(#f3e3dd,#3a221b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(28px,5vw,64px) 0 20px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:28px 0 18px}
+.hero div{padding:16px 16px 18px 0}.hero div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.hero b{display:block;font-size:clamp(34px,5.5vw,56px);line-height:1;color:var(--dro);font-weight:700}
+.hero span{display:block;margin-top:8px;font-size:15px;color:var(--mute)}
+.answer{font-size:19px;max-width:62ch;margin:0}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:14px 0;margin-top:22px;border-top:1px solid var(--rule)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--panel)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--ink)}
+section{padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--rule)}
+h2{font-size:clamp(24px,3.2vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 2px}
+.kicker{color:var(--mute);font-size:14px;margin:0 0 16px}
+p{max-width:70ch}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px 16px 10px;margin:16px 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pair .panel{margin:0}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cap{font-size:14px;color:var(--mute);margin:4px 0 6px}
+.evid{border-left:3px solid var(--dro);background:var(--tint);padding:10px 14px;margin:16px 0;max-width:80ch;font-size:15.5px}
+.evid p{margin:0}.evid p+p{margin-top:6px}
+.chip{display:inline-block;font-size:13px;line-height:1.3;padding:2px 8px;border-radius:999px;border:1px solid var(--mute);color:var(--mute);margin:2px 4px 2px 0;white-space:nowrap}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.t300{height:300px}.fig.t260{height:250px}
+svg text{font:12.5px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--mute)}svg .ink{fill:var(--ink)}svg .b{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:2px 0 8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend i.sq{border-radius:2px}.legend i.ring{background:transparent!important;border:2.5px solid var(--alt)}
+.legend i.line{width:20px;height:0;border-radius:0;border-top:2px solid var(--ink);vertical-align:3px}
+.toggle{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin:4px 0 8px}
+.toggle button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.toggle button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--alt);outline-offset:2px}
+.bars{display:grid;gap:6px;margin:6px 0 10px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14.5px}
+.bar .tr{position:relative;height:20px;background:var(--grid);border-radius:2px}
+.bar .f{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.two .tr{height:26px}.bar.two .f{height:12px;bottom:auto}.bar.two .f+.f{top:14px}
+.bar .lbl small{color:var(--mute);margin-left:4px;white-space:nowrap}
+.bar .v2{display:grid;font-size:13px;line-height:13px;gap:1px}
+.dot{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--panel);border:2px solid var(--ink)}
+.chance{position:absolute;top:-3px;bottom:-3px;border-left:2px dotted var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hi td{font-weight:700}
+details{margin:6px 0 4px;font-size:14px}summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center}
+details table{font-size:13.5px;margin-top:4px}
+.heat td.n{text-align:center;font-weight:700;width:6.5em}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.cols ul,.cols ol{padding-left:1.2em;margin:6px 0}.cols li{margin:4px 0}
+ul.tight li{margin:3px 0}
+footer{padding:28px 0 48px;border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
+footer a{color:var(--ink)}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:280px;padding:7px 10px;border-radius:5px;background:var(--ink);color:var(--panel);font-size:13.5px;line-height:1.35;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+[data-tip]{cursor:default}
+svg .dim{opacity:.18}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+@media(max-width:760px){.pair,.trio,.cols{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 3.4em}.bar .lbl{grid-column:1/-1}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Why Group DRO doesn't close accent gaps in Whisper</h1>
+<p class="sub">CS 445 project: Aiden Aquino and Josh Fuentes. Results as of Dec 2, 2026.</p>
+<div class="hero" id="hero">
+<div><b id="h1">+1.0</b><span>points overall WER vs plain fine-tuning (EdAcc, 3 seeds)</span></div>
+<div><b id="h2">14 / 14</b><span>Common Voice accent groups worse under DRO</span></div>
+<div><b id="h3">18%</b><span>of between-speaker WER differences explained by accent</span></div>
+</div>
+<p class="answer">Group DRO made Whisper slightly worse for every accent group, on two datasets, with true labels, label-free clusters or random groups. We tested why.</p>
+<nav class="scroll" aria-label="Sections">
+<a href="#setup">Setup</a><a href="#result">Result</a><a href="#setup-ok">Not the setup</a><a href="#sampling">Balanced sampling</a><a href="#aim">Wrong aim</a><a href="#accent">Accent explains little</a><a href="#labelfree">Label-free groups</a><a href="#rejected">Rejected</a><a href="#claims">Claims</a>
+</nav>
+</header>
+
+<section id="setup">
+<h2>The question and setup</h2>
+<p>Speech recognizers serve some accents worse than others. Group DRO is the standard method for making the worst group better: it keeps a weight per group, raises the weight of the group with the highest training loss, and samples groups equally. Our original twist was to replace accent labels with label-free groups (clusters of speaker embeddings).</p>
+<p><b>Question:</b> when does Group DRO close accent gaps in fine-tuned Whisper, and why doesn't it here?</p>
+<div class="panel"><table>
+<thead><tr><th>Part</th><th>What we used</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>Whisper-base (74M), fine-tuned; lr 1e-5, batch 16; early stopping on validation loss (worst group for DRO, average for ERM)</td></tr>
+<tr><td>Main dataset</td><td>EdAcc: conversational English, mostly non-native; 10 first-language groups; 86 train / 18 val / 18 test speakers (5–14 training speakers per group; South Asian has one test speaker)</td></tr>
+<tr><td>Second dataset</td><td>Common Voice English: read speech, 14 English varieties; many speakers per group (up to 120), plus a control with exactly 9 per group at the same total audio; 280 test speakers (20 per group)</td></tr>
+<tr><td>Conditions</td><td>ERM (plain fine-tuning); ERM with group-balanced batches; Group DRO with true accent labels, with label-free clusters (ECAPA, sex direction removed), or with random groups</td></tr>
+<tr><td>Metric</td><td>Word error rate (WER) per group on held-out speakers: overall, worst group, worst group excl. South Asian, gap. 3 seeds; 95% intervals by resampling test speakers</td></tr>
+</tbody></table></div>
+<p class="cap">"Excl. South Asian": South Asian has one EdAcc test speaker, so its WER is one person's. We report the worst group without it alongside.</p>
+</section>
+
+<section id="result">
+<h2>Group DRO never helps</h2>
+<p class="kicker">EdAcc, 18 test speakers, 3 seeds per condition.</p>
+<div class="legend"><span><i style="background:var(--erm)"></i>ERM baselines</span><span><i style="background:var(--dro)"></i>Group DRO</span><span><i class="line"></i>mean of 3 seeds (labelled); dots are seeds</span></div>
+<div class="pair">
+<div class="panel"><h3>Overall WER (%)</h3><div class="fig t300" id="fA1"></div></div>
+<div class="panel"><h3>Worst group WER, excl. South Asian (%)</h3><div class="fig t300" id="fA2"></div></div>
+</div>
+<p class="cap">Zero-shot Whisper, for scale: 28.7 overall and 38.1 worst excl. South Asian (off these axes).</p>
+
+<div class="panel">
+<h3>Difference from ERM, same seed, with 95% interval</h3>
+<div class="toggle" role="group" aria-label="Metric"><button type="button" id="bO" aria-pressed="true">Overall</button><button type="button" id="bX" aria-pressed="false">Worst excl. South Asian</button></div>
+<div class="fig" id="fB"></div>
+<details><summary>Data table</summary><div class="scroll" id="tB"></div></details>
+</div>
+<div class="evid"><p>All 12 overall intervals are above 0. DRO with true labels: <span id="eB1"></span>.</p><p>True labels vs random groups (random − true): <span id="eB2"></span> per seed. Knowing the real accent groups gives DRO nothing.</p><p>Worst-group intervals are wide (2–3 test speakers per group).</p></div>
+
+<div class="panel"><h3>Mean of 3 seeds (WER %)</h3><div class="scroll"><table id="tMeans"></table></div>
+<p class="cap"><span class="chip">1 test speaker</span>The "Worst" column is South Asian in every row.</p></div>
+<p>+1.0 point overall is about 340 more wrong words out of 34,106: a sixth of what fine-tuning gained over zero-shot.</p>
+</section>
+
+<section id="setup-ok">
+<h2>It isn't the setup</h2>
+<p class="kicker">Each fix, overall WER minus its own ERM baseline. Seed 0.</p>
+<div class="panel"><div class="legend"><span><i class="sq" style="background:var(--dro)"></i>Group DRO variant</span><span><i class="sq" style="background:var(--erm)"></i>ERM with balanced batches, for reference</span></div>
+<div class="bars" id="fC"></div><span class="chip">single seed</span></div>
+<div class="evid"><p>Stopping point: DRO's test WER is <span id="eC1"></span> at every saved step from 250 to 2000, vs ERM 22.9. Even the best step picked with hindsight loses.</p><p>DRO's validation loss is higher than ERM's in 9, 9 and 10 of 10 groups (3 seeds), so it fails its own objective on new speakers.</p></div>
+</section>
+
+<section id="sampling">
+<h2>Most of the cost is balanced sampling</h2>
+<p class="kicker">Overall WER per seed: ERM → ERM with group-balanced batches → Group DRO (true labels).</p>
+<div class="pair">
+<div class="panel"><div class="legend" id="lgE"></div><div class="fig t300" id="fE"></div></div>
+<div class="panel"><h3>Step sizes (WER points)</h3><div class="scroll"><table id="tE"></table></div>
+<ul class="tight"><li>Equal training time per group repeats small groups' few recordings.</li><li>It's the one thing every DRO variant shares, which is why true labels, clusters and random groups land in the same place.</li><li>Held-out-speaker DRO with natural instead of balanced batches saved 0.65 [0.2, 1.0]: the same size.</li></ul></div>
+</div>
+<div class="evid"><p>Balanced batches alone cost +0.6, +0.7, +0.6 overall (all intervals above 0) and nearly all of DRO's worst-excl.-South-Asian cost (31.1 vs 31.2). Reweighting on top adds +1.0, −0.1, +0.1.</p></div>
+</section>
+
+<section id="aim">
+<h2>The reweighting aims at the wrong groups</h2>
+<p class="kicker">The 10 EdAcc groups. DRO's weight q is the mean of the final weights of true-label DRO, seeds 1 and 2. Hover a group to find it in all three panels.</p>
+<div class="legend"><span><i style="background:var(--erm)"></i>other groups</span><span><i style="background:var(--alt)"></i>South Asian (hardest; 1 test speaker)</span><span><i class="ring"></i>Vietnamese (2nd hardest)</span></div>
+<div class="trio" id="fF">
+<div class="panel"><h3>Speakers → training loss</h3><p class="cap" id="cF0"></p><div class="fig t260" id="fF0"></div></div>
+<div class="panel"><h3>Training loss → DRO weight</h3><p class="cap" id="cF1"></p><div class="fig t260" id="fF1"></div></div>
+<div class="panel"><h3>Real difficulty vs DRO weight</h3><p class="cap" id="cF2"></p><div class="fig t260" id="fF2"></div></div>
+</div>
+<details><summary>Data table</summary><div class="scroll" id="tF"></div></details>
+<div class="evid"><p>Small groups are easy to fit, so they look solved. Training loss follows group size, DRO's weights follow training loss, and real difficulty (ERM test WER) barely enters. Measured directly, groups with more training speakers got more weight (ρ +0.65, p = 0.04). South Asian gets weight ≈ 0.05; Vietnamese has one of the lowest training losses (0.48) but the highest loss on new speakers (1.04).</p></div>
+
+<div class="pair">
+<div class="panel"><h3>Upweighting a group doesn't help its new speakers</h3><p class="cap">DRO with η = 0.1 (seed 0): WER per group, ERM → DRO. Label = DRO's weight q.</p>
+<div class="legend"><span><i style="background:var(--erm)"></i>ERM</span><span><i style="background:var(--dro)"></i>DRO, η = 0.1</span></div>
+<div class="fig" id="fG"></div><span class="chip">single seed</span><span class="chip">2 test speakers in African &amp; Caribbean</span></div>
+<div class="panel"><h3>Unseen speakers disagree on who's hardest</h3><p class="cap">Rank of each group in three disjoint sets of unseen speakers, 1 = hardest.</p>
+<div class="scroll"><table class="heat" id="tH"></table></div>
+<p class="cap">Spearman between sets: probe–val 0.37, probe–test 0.38, val–test 0.62.</p></div>
+</div>
+<div class="evid"><p>At η = 0.1, DRO puts <span id="eG1"></span> of its weight on African &amp; Caribbean English. That group gets worse (<span id="eG2"></span>), and so does every other group.</p><p>Held-out-speaker DRO (weights follow loss on 18 held-out training speakers) still misses South Asian (≈ 0.04) and favours an easy group (British Isles, 0.22): with 1–3 speakers per group, any sample ranks groups by its individuals, not by accent.</p><p>Common Voice, 9 speakers per group: Southern Africa (8th hardest) gets 0.19–0.21 every seed. With many speakers, the weights stay near equal and follow difficulty loosely (ρ +0.51, +0.53, +0.08).</p></div>
+</section>
+
+<section id="accent">
+<h2>Accent explains little of who Whisper struggles with</h2>
+<p class="kicker">Common Voice, ERM, 3 seeds.</p>
+<div class="pair">
+<div class="panel"><h3>Share of between-speaker WER variance explained</h3>
+<div class="legend"><span><i class="sq" style="background:var(--alt)"></i>mean of 3 seeds</span><span><i style="background:var(--panel);border:2px solid var(--ink)"></i>seeds</span><span><i class="line" style="border-top-style:dotted"></i>chance</span></div>
+<div class="bars" id="fI"></div>
+<p class="cap">262–280 test speakers. The rest is individual: voice, recording, speaking style. EdAcc's 18 test speakers are too few to measure this (chance alone gives 53% with 10 groups).</p></div>
+<div class="panel"><h3>Every group got worse: DRO − ERM WER</h3><p class="cap">14 Common Voice groups, hardest first (ERM WER beside the name). Mean of 3 seeds.</p>
+<div class="legend"><span><i class="sq" style="background:var(--dro)"></i>many speakers per group</span><span><i class="sq" style="background:var(--alt)"></i>9 speakers per group</span></div>
+<div class="bars" id="fJ"></div></div>
+</div>
+<div class="evid"><p>DRO − ERM overall: <span id="eJ1"></span> (many speakers) and <span id="eJ2"></span> (9 per group). With many speakers the gap narrowed slightly only because easy groups got worse more (New Zealand +1.0) than the hardest (Hong Kong +0.2): leveling down, not a fairness gain.</p><p>Whisper is near its ceiling on Common Voice (fine-tuning: 12.7 → 12.7 overall).</p></div>
+</section>
+
+<section id="labelfree">
+<h2>Label-free clusters don't find accent</h2>
+<p class="kicker">EdAcc speaker embeddings. Horizontal axis: L0–L6 = Whisper-base encoder layers (L0 = input to the first layer); ECAPA = a speaker-recognition model, used for our DRO clusters.</p>
+<div class="legend"><span><i style="background:var(--ink)"></i>as is</span><span><i style="background:var(--alt)"></i>sex direction removed</span></div>
+<div class="pair">
+<div class="panel"><h3>k-means clusters vs accent (ARI)</h3><p class="cap">0 = chance, 1 = perfect match. The axis shows only 0–0.10: every value is near chance.</p><div class="fig t260" id="fK1"></div></div>
+<div class="panel"><h3>Linear probe: accent from embedding</h3><p class="cap">Accuracy on 36 unseen speakers; dotted line = always guessing the largest group.</p><div class="fig t260" id="fK2"></div></div>
+</div>
+<details><summary>Data table</summary><div class="scroll" id="tK"></div></details>
+<div class="evid"><p>Clustering agreement with accent stays at or below 0.08 everywhere. A linear probe reaches 56% at Whisper layers 3–4 (ECAPA 42%) vs 17% for always guessing the largest group. Accent is present (a probe given the labels finds it), but it's a minor direction, so unsupervised clustering groups speakers by other differences and misses it. And true labels didn't help DRO anyway.</p></div>
+</section>
+
+<section id="rejected">
+<h2>Tested and rejected</h2>
+<div class="panel"><table class="stack">
+<thead><tr><th>Hypothesis</th><th>Test</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Noise</td><td>3 seeds, 95% intervals</td><td>Worse on every seed</td></tr>
+<tr><td>DRO memorizes a few distinct voices</td><td>3 speakers per group vs all speakers capped at 60 utterances (same audio), 2 seeds</td><td>DRO's cost is the same: <span id="eL"></span> overall</td></tr>
+<tr><td>Sex is the real driver</td><td>Variance share (Common Voice)</td><td>Sex 3–4% vs accent 17–18%</td></tr>
+<tr><td>True labels carry information DRO can use</td><td>True vs clusters vs random, 3 seeds</td><td>Indistinguishable</td></tr>
+<tr><td>The aim is fixable with a better signal</td><td>Held-out-speaker DRO</td><td>No gain; unseen-speaker sets disagree</td></tr>
+<tr><td>The narrower Common Voice gap is a fairness gain</td><td>Per-group change</td><td>All 14 groups worse</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="claims">
+<h2>What we can and can't claim</h2>
+<div class="cols">
+<div><h3>Supported</h3><ol>
+<li>Whisper-base has large accent gaps (~29 points between EdAcc groups zero-shot; ~14 between Common Voice varieties).</li>
+<li>Group DRO, with true labels, clusters or random groups, is reliably worse than plain fine-tuning on EdAcc (+1.0 overall, +1.4 worst excl. South Asian, 3 seeds). No step size, group adjustment, augmentation, stopping point or held-out-speaker signal fixes it.</li>
+<li>Most of the cost is group-balanced sampling; the reweighting buys nothing, and when strong it hurts every group, including the one it favours.</li>
+<li>With few speakers per group, DRO's training signal tracks group size and individual speakers, not accent difficulty.</li>
+<li>Accent explains ~18% of between-speaker WER differences (sex ~3%); in embeddings it is present but minor.</li>
+<li>A narrower gap can hide leveling down: on Common Voice every group got worse.</li>
+<li>Methods note: online Group DRO with many groups and small batches needs group-balanced sampling, or its weights follow group size (our own bug, found and fixed).</li>
+</ol></div>
+<div><h3>Avoid</h3><ul>
+<li>"Group DRO doesn't work": true only for this setup (Whisper-base, small fine-tuning sets, one learning rate).</li>
+<li>"DRO memorizes individual voices": tested and rejected.</li>
+<li>Carrying effect sizes across datasets: the mechanism replicates; the numbers are dataset-specific.</li>
+<li>Any statement about what the original Group DRO paper found, until checked against it.</li>
+</ul>
+<h3 style="margin-top:18px">Limitations</h3><ul class="tight">
+<li>EdAcc has 18 test speakers (1–3 per group; the worst group is one person); correlations across 10 groups rest on 10 points.</li>
+<li>Most rescue attempts and the held-out-speaker runs are single-seed.</li>
+<li>Common Voice seeds share one speaker split; its groups are English varieties, not first languages.</li>
+<li>Whisper-base only; one learning rate; DRO + SpecAugment was scored from an unfinished run.</li>
+</ul>
+<h3 style="margin-top:18px">Next steps</h3><ul class="tight">
+<li>Datasets with many speakers per accent and room to improve (non-native, conversational).</li>
+<li>Groups defined by error rather than accent, or per-speaker robustness methods.</li>
+<li>Weakly supervised groups: a few accent labels plus Whisper's middle-layer features.</li>
+<li>Larger Whisper models: do gaps and these dynamics change with scale?</li>
+</ul></div>
+</div>
+</section>
+
+<footer>Data: EdAcc (Sanabria et al., 2023) and Mozilla Common Voice 27.0 English (CC0; no speaker-level data shown). Code and full write-up: <a href="https://github.com/aiden-aquino/accent-asr-group-dro">github.com/aiden-aquino/accent-asr-group-dro</a>. All numbers on this page come from <code>figures/story_data.json</code>.<p id="status"></p></footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=v=>Math.round(v*10)/10;
+const f1=v=>r1(v).toFixed(1);
+const sg=v=>{const r=r1(v);return r===0?'0.0':(r>0?'+':'−')+Math.abs(r).toFixed(1)};
+const pct=v=>Math.round(v*100)+'%';
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sc=(d0,d1,r0,r1_)=>v=>r0+(v-d0)/(d1-d0)*(r1_-r0);
+const ticks=(a,b,n)=>{const raw=(b-a)/n,p=10**Math.floor(Math.log10(raw)),f=raw/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p,out=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9;v+=st)out.push(+v.toFixed(10));return out};
+const SHORT={'African & Caribbean English':'African & Caribbean','British Isles English':'British Isles','North American English':'North American','Other East & SE Asian':'Other E & SE Asian'};
+const sh=g=>SHORT[g]||g;
+const C={dro:'var(--dro)',erm:'var(--erm)',alt:'var(--alt)',ink:'var(--ink)'};
+
+/* tooltip */
+const tip=$('tip');
+const showTip=(el,x,y)=>{tip.textContent=el.getAttribute('data-tip');tip.classList.add('on');const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,x+12))+'px';tip.style.top=(y-h-12<6?y+16:y-h-12)+'px'};
+document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(el,e.clientX,e.clientY);else tip.classList.remove('on')});
+document.addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+
+const figs=[];
+const mount=(id,draw)=>{const el=$(id);const run=()=>{const W=el.clientWidth,H=el.clientHeight;if(W>0)el.innerHTML='<svg role="img" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'+draw(W,H)+'</svg>'};figs.push(run);run();const ro=new ResizeObserver(run);ro.observe(el);return run};
+const yAxis=(y,ts,x0,x1,fmt)=>ts.map(t=>'<line x1="'+x0+'" x2="'+x1+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--grid)"/><text x="'+(x0-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>').join('');
+const xAxis=(x,ts,y0,y1,fmt)=>ts.map(t=>'<line y1="'+y0+'" y2="'+y1+'" x1="'+x(t)+'" x2="'+x(t)+'" stroke="var(--grid)"/><text y="'+(y1+16)+'" x="'+x(t)+'" text-anchor="middle">'+fmt(t)+'</text>').join('');
+const tbl=(head,rows,numFrom=1)=>'<table><thead><tr>'+head.map((h,i)=>'<th'+(i>=numFrom?' class="n"':'')+'>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i>=numFrom?' class="n"':'')+'>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+
+function build(D){
+const E=D.edacc_conditions;
+const CONDS=['erm','erm_bal','dro_true','dro_clusternosex','dro_random'];
+const LBL={erm:'ERM',erm_bal:'ERM balanced',dro_true:'DRO true labels',dro_clusternosex:'DRO clusters',dro_random:'DRO random'};
+const LBLS={erm:'ERM',erm_bal:'Bal.',dro_true:'True',dro_clusternosex:'Clust.',dro_random:'Rand.'};
+const isDro=c=>c.startsWith('dro');
+const seeds=c=>[0,1,2].map(s=>E[c].seeds[s]);
+const M=c=>k=>mean(seeds(c).map(s=>s[k]));
+
+/* hero */
+const dt=[0,1,2].map(s=>D.diff_vs_erm['dro_true_seed'+s].overall.diff);
+$('h1').textContent=sg(mean(dt));
+const cvg=Object.keys(D.cv.many.per_group_diff);
+const worse=cvg.filter(g=>D.cv.many.per_group_diff[g]>0&&D.cv.nine.per_group_diff[g]>0).length;
+$('h2').textContent=worse+' / '+cvg.length;
+const vs=[0,1,2].map(s=>D.variance_share['cv_erm_seed'+s]);
+$('h3').textContent=pct(mean(vs.map(v=>v.accent.share)));
+
+/* A: dot plots */
+const dotPlot=key=>(W,H)=>{
+  const vals=CONDS.flatMap(c=>seeds(c).map(s=>s[key]));
+  const lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.15;
+  const L=40,R=8,T=22,B=44,y=sc(lo-pad,hi+pad,H-B,T),cw=(W-L-R)/CONDS.length,narrow=W<420;
+  let s=yAxis(y,ticks(lo-pad,hi+pad,5),L,W-R,v=>v.toFixed(1));
+  CONDS.forEach((c,i)=>{
+    const cx=L+cw*(i+.5),col=isDro(c)?C.dro:C.erm,ss=seeds(c),m=mean(ss.map(v=>v[key])),jit=Math.min(9,cw*.13);
+    s+='<line x1="'+(cx-cw*.3)+'" x2="'+(cx+cw*.3)+'" y1="'+y(m)+'" y2="'+y(m)+'" stroke="var(--ink)" stroke-width="2" data-tip="'+esc(LBL[c]+': mean '+f1(m))+'"/>';
+    ss.forEach((v,j)=>{s+='<circle cx="'+(cx+(j-1)*jit)+'" cy="'+y(v[key])+'" r="5" fill="'+col+'" stroke="var(--panel)" stroke-width="1.2" data-tip="'+esc(LBL[c]+', seed '+j+': '+f1(v[key]))+'"/>'});
+    const top=Math.min(...ss.map(v=>y(v[key])),y(m));
+    s+='<text class="ink b" x="'+cx+'" y="'+(top-9)+'" text-anchor="middle">'+f1(m)+'</text>';
+    const two={erm:['ERM',''],erm_bal:['ERM','balanced'],dro_true:['DRO','true labels'],dro_clusternosex:['DRO','clusters'],dro_random:['DRO','random']}[c];
+    s+='<text x="'+cx+'" y="'+(H-B+18)+'" text-anchor="middle">'+(narrow?LBLS[c]:two[0]+'<tspan x="'+cx+'" dy="15">'+two[1]+'</tspan>')+'</text>';
+  });
+  return s};
+mount('fA1',dotPlot('overall'));mount('fA2',dotPlot('excl_sa'));
+
+/* B: forest plot */
+let fbKey='overall';
+const FR=['erm_bal','dro_true','dro_clusternosex','dro_random'].flatMap(c=>[0,1,2].map(s=>({c,s,d:D.diff_vs_erm[c+'_seed'+s]})));
+const runB=mount('fB',(W,H)=>{
+  const rh=24,T=8,B=26,narrow=W<520,L=narrow?74:150,R=44;
+  const all=FR.flatMap(r=>r.d[fbKey].ci95).concat([0]);
+  const lo=Math.min(...all),hi=Math.max(...all),x=sc(lo-.2,hi+.2,L,W-R);
+  const h=T+FR.length*rh+B;
+  let s=xAxis(x,ticks(lo-.2,hi+.2,narrow?4:7),T,h-B,v=>(v>0?'+':'')+v);
+  s+='<line x1="'+x(0)+'" x2="'+x(0)+'" y1="'+T+'" y2="'+(h-B)+'" stroke="var(--ink)" stroke-width="1.5"/>';
+  FR.forEach((r,i)=>{
+    const yy=T+i*rh+rh/2,v=r.d[fbKey],col=isDro(r.c)?C.dro:C.erm,lab=(narrow?LBLS[r.c]:LBL[r.c])+(narrow?' s':', seed ')+r.s;
+    const t=esc(LBL[r.c]+', seed '+r.s+': '+sg(v.diff)+' ['+f1(v.ci95[0])+', '+f1(v.ci95[1])+'] vs ERM');
+    if(r.s===0&&i>0)s+='<line x1="0" x2="'+W+'" y1="'+(yy-rh/2)+'" y2="'+(yy-rh/2)+'" stroke="var(--rule)"/>';
+    s+='<text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end">'+esc(lab)+'</text>';
+    s+='<line x1="'+x(v.ci95[0])+'" x2="'+x(v.ci95[1])+'" y1="'+yy+'" y2="'+yy+'" stroke="'+col+'" stroke-width="3" data-tip="'+t+'"/>';
+    s+='<circle cx="'+x(v.diff)+'" cy="'+yy+'" r="5.5" fill="'+col+'" stroke="var(--panel)" stroke-width="1.2" data-tip="'+t+'"/>';
+    s+='<text class="ink" x="'+(W-2)+'" y="'+(yy+4)+'" text-anchor="end">'+sg(v.diff)+'</text>';
+  });
+  $('fB').style.height=h+'px';
+  return s});
+const setB=k=>{fbKey=k;$('bO').setAttribute('aria-pressed',k==='overall');$('bX').setAttribute('aria-pressed',k==='excl_sa');runB()};
+$('bO').addEventListener('click',()=>setB('overall'));$('bX').addEventListener('click',()=>setB('excl_sa'));
+$('tB').innerHTML=tbl(['Condition','Seed','Overall','95% interval','Worst excl. SA','95% interval'],FR.map(r=>[LBL[r.c],r.s,sg(r.d.overall.diff),'['+f1(r.d.overall.ci95[0])+', '+f1(r.d.overall.ci95[1])+']',sg(r.d.excl_sa.diff),'['+f1(r.d.excl_sa.ci95[0])+', '+f1(r.d.excl_sa.ci95[1])+']']),1);
+$('eB1').textContent=[0,1,2].map(s=>{const v=D.diff_vs_erm['dro_true_seed'+s].overall;return sg(v.diff)+' ['+f1(v.ci95[0])+', '+f1(v.ci95[1])+']'}).join(', ');
+$('eB2').textContent=[0,1,2].map(s=>sg(E.dro_random.seeds[s].overall-E.dro_true.seeds[s].overall)).join(', ');
+
+/* means table */
+const zs=D.zeroshot;
+const mrow=(name,o,w,x,g,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+esc(name)+'</td>'+[o,w,x,g].map(v=>'<td class="n">'+f1(v)+'</td>').join('')+'</tr>';
+$('tMeans').innerHTML='<thead><tr><th>Condition</th><th class="n">Overall</th><th class="n">Worst (SA)</th><th class="n">Excl. SA</th><th class="n">Gap</th></tr></thead><tbody>'+
+  mrow('Zero-shot Whisper',zs.overall,zs.worst,zs.excl_sa,29.3)+  /* zero-shot gap from the brief's table (not stored in story_data.json) */
+  CONDS.map(c=>{const m=M(c);return mrow({erm:'ERM',erm_bal:'ERM, balanced batches',dro_true:'DRO, true labels',dro_clusternosex:'DRO, clusters',dro_random:'DRO, random groups'}[c],m('overall'),m('worst'),m('excl_sa'),m('gap'),c==='erm'?'hi':'')}).join('')+'</tbody>';
+
+/* C: rescue bars */
+const RS=D.rescue_seed0,rd=(a,b)=>RS[a].overall-RS[b].overall;
+const CR=[
+ ['ERM, balanced batches (no reweighting)',rd('erm_bal_seed0','erm_seed0'),'vs ERM',0],
+ ['DRO, default (η 0.01)',rd('dro_true_seed0','erm_seed0'),'vs ERM',1],
+ ['DRO, η 0.001',rd('dro_true_eta0.001_seed0','erm_seed0'),'vs ERM',1],
+ ['DRO, η 0.1',rd('dro_true_eta0.1_seed0','erm_seed0'),'vs ERM',1],
+ ['DRO + group adjustment (C = 5)',rd('dro_true_adj5_seed0','erm_seed0'),'vs ERM',1],
+ ['DRO + SpecAugment',rd('dro_true_specaug_seed0','erm_specaug_seed0'),'vs ERM + SpecAugment',1],
+ ['Held-out-speaker DRO, balanced',rd('dro_probe_seed0','erm_probeout_seed0'),'vs ERM on the same 68 speakers',1],
+ ['Held-out-speaker DRO, natural batches',rd('dro_probe_nat_seed0','erm_probeout_seed0'),'vs ERM on the same 68 speakers',1]];
+const cmax=Math.max(...CR.map(r=>r[1]))*1.05;
+$('fC').innerHTML=CR.map(r=>'<div class="bar" data-tip="'+esc(r[0]+': '+sg(r[1])+' overall WER '+r[2])+'"><div class="lbl">'+esc(r[0])+'<small>'+esc(r[2])+'</small></div><div class="tr"><div class="f" style="width:'+(r[1]/cmax*100)+'%;background:'+(r[3]?C.dro:C.erm)+'"></div></div><div class="v">'+sg(r[1])+'</div></div>').join('');
+const stv=Object.values(D.steps_seed0).map(v=>v.overall);
+$('eC1').textContent=f1(Math.min(...stv))+'–'+f1(Math.max(...stv));
+
+/* E: slope chart */
+const ST=['erm','erm_bal','dro_true'],SL=['ERM','Balanced','DRO'],DASH=['','6 4','2 3'];
+$('lgE').innerHTML=[0,1,2].map(s=>'<span><svg width="24" height="10" aria-hidden="true"><line x1="0" x2="24" y1="5" y2="5" stroke="var(--ink)" stroke-width="2" stroke-dasharray="'+DASH[s]+'"/></svg> seed '+s+'</span>').join('');
+mount('fE',(W,H)=>{
+  const v=ST.flatMap(c=>seeds(c).map(x=>x.overall)),lo=Math.min(...v)-.15,hi=Math.max(...v)+.15;
+  const L=44,R=24,T=10,B=30,y=sc(lo,hi,H-B,T),x=i=>L+(W-L-R)*i/2;
+  let s=yAxis(y,ticks(lo,hi,5),L,W-R,t=>t.toFixed(1));
+  ST.forEach((c,i)=>{s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="'+(i===0?'start':i===2?'end':'middle')+'" class="ink">'+SL[i]+'</text>'});
+  [0,1,2].forEach(sd=>{
+    const pts=ST.map((c,i)=>[x(i),y(E[c].seeds[sd].overall)]);
+    s+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="'+DASH[sd]+'" opacity=".75"/>';
+    ST.forEach((c,i)=>{s+='<circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="5.5" fill="'+(i===2?C.dro:C.erm)+'" stroke="var(--panel)" stroke-width="1.2" data-tip="'+esc(SL[i]+', seed '+sd+': '+f1(E[c].seeds[sd].overall)+' overall WER')+'"/>'});
+  });
+  return s});
+$('tE').innerHTML='<thead><tr><th>Seed</th><th class="n">ERM</th><th class="n">→ Balanced</th><th class="n">→ DRO</th></tr></thead><tbody>'+[0,1,2].map(s=>{const a=E.erm.seeds[s].overall,b=E.erm_bal.seeds[s].overall,c=E.dro_true.seeds[s].overall;return '<tr><td>'+s+'</td><td class="n">'+f1(a)+'</td><td class="n">'+sg(b-a)+'</td><td class="n">'+sg(c-b)+'</td></tr>'}).join('')+'</tbody>';
+
+/* F: linked scatters */
+const PG=D.weights_edacc.per_group,GN=Object.keys(PG),CO=D.weights_edacc.corr;
+const pfmt=p=>p<.001?'p < 0.001':'p = '+(p<.1?p.toFixed(2):p.toFixed(2));
+const FP=[
+ {x:g=>PG[g].train_spk,y:g=>PG[g].train_loss,xl:'training speakers',yl:'training loss',c:'train_spk~train_loss',xf:v=>v,yf:v=>v.toFixed(2)},
+ {x:g=>PG[g].train_loss,y:g=>PG[g].q,xl:'training loss',yl:'DRO weight q',c:'train_loss~q',xf:v=>v.toFixed(2),yf:v=>v.toFixed(2)},
+ {x:g=>PG[g].erm_wer*100,y:g=>PG[g].q,xl:'ERM test WER (%)',yl:'DRO weight q',c:'difficulty~q',xf:v=>v.toFixed(0),yf:v=>v.toFixed(2)}];
+FP.forEach((p,k)=>{
+  const cr=CO[p.c];$('cF'+k).textContent='ρ '+(cr.rho>0?'+':'')+cr.rho.toFixed(2)+', '+pfmt(cr.p)+(cr.p>=.05?' (n.s.)':'');
+  mount('fF'+k,(W,H)=>{
+    const xs=GN.map(p.x),ys=GN.map(p.y),xlo=Math.min(...xs),xhi=Math.max(...xs),ylo=Math.min(...ys),yhi=Math.max(...ys);
+    const xp=(xhi-xlo)*.08,yp=(yhi-ylo)*.1,L=56,R=10,T=8,B=38;
+    const x=sc(xlo-xp,xhi+xp,L,W-R),y=sc(ylo-yp,yhi+yp,H-B,T);
+    let s=yAxis(y,ticks(ylo-yp,yhi+yp,4),L,W-R,p.yf)+xAxis(x,ticks(xlo-xp,xhi+xp,W<300?3:5),T,H-B,p.xf);
+    s+='<text x="'+((L+W-R)/2)+'" y="'+(H-2)+'" text-anchor="middle" class="ink">'+p.xl+' →</text>';
+    s+='<text transform="translate(12,'+((T+H-B)/2)+') rotate(-90)" text-anchor="middle" class="ink">'+p.yl+' →</text>';
+    const ord=GN.map((g,i)=>i).sort((a,b)=>(GN[a]==='South Asian'||GN[a]==='Vietnamese')-(GN[b]==='South Asian'||GN[b]==='Vietnamese'));
+    ord.forEach(i=>{const g=GN[i],sa=g==='South Asian',vi=g==='Vietnamese';
+      const t=esc(sh(g)+': '+p.xl+' '+p.xf(p.x(g))+', '+p.yl+' '+p.yf(p.y(g)));
+      s+='<circle data-g="'+i+'" cx="'+x(p.x(g))+'" cy="'+y(p.y(g))+'" r="6.5" fill="'+(sa?C.alt:vi?'var(--panel)':C.erm)+'" stroke="'+(vi?C.alt:'var(--panel)')+'" stroke-width="'+(vi?3:1.2)+'" data-tip="'+t+'"/>'});
+    return s});
+});
+const FF=$('fF');
+FF.addEventListener('pointerover',e=>{const g=e.target.getAttribute&&e.target.getAttribute('data-g');if(g==null)return;FF.querySelectorAll('[data-g]').forEach(c=>c.classList.toggle('dim',c.getAttribute('data-g')!==g))});
+FF.addEventListener('pointerleave',()=>FF.querySelectorAll('.dim').forEach(c=>c.classList.remove('dim')));
+FF.addEventListener('pointerout',e=>{if(!(e.relatedTarget&&e.relatedTarget.getAttribute&&e.relatedTarget.getAttribute('data-g')))FF.querySelectorAll('.dim').forEach(c=>c.classList.remove('dim'))});
+$('tF').innerHTML=tbl(['Group','Training speakers','Training loss','DRO weight q','ERM test WER (%)'],GN.map(g=>[g,PG[g].train_spk,PG[g].train_loss.toFixed(2),PG[g].q.toFixed(3),f1(PG[g].erm_wer*100)]));
+
+/* G: dumbbell, eta 0.1 */
+const ET=D.eta01,EG=Object.keys(ET).sort((a,b)=>ET[b].erm_wer-ET[a].erm_wer);
+mount('fG',(W,H)=>{
+  const rh=28,T=6,B=42,narrow=W<420,L=narrow?112:150,R=54,h=T+EG.length*rh+B;
+  const v=EG.flatMap(g=>[ET[g].erm_wer,ET[g].dro_wer]),lo=Math.floor(Math.min(...v)/5)*5,hi=Math.ceil(Math.max(...v)/5)*5,x=sc(lo,hi,L,W-R);
+  let s=xAxis(x,ticks(lo,hi,narrow?3:6),T,h-B,t=>t);
+  EG.forEach((g,i)=>{const yy=T+i*rh+rh/2,e=ET[g],hl=e.q>.5,t=esc(sh(g)+': ERM '+f1(e.erm_wer)+' → DRO '+f1(e.dro_wer)+' (q '+e.q.toFixed(2)+')');
+    s+='<text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" class="'+(hl?'ink b':'')+'">'+esc(narrow?sh(g).replace('Other E & SE Asian','Other E/SE Asian'):sh(g))+'</text>';
+    s+='<line x1="'+x(e.erm_wer)+'" x2="'+x(e.dro_wer)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--rule)" stroke-width="3" data-tip="'+t+'"/>';
+    s+='<circle cx="'+x(e.erm_wer)+'" cy="'+yy+'" r="5.5" fill="'+C.erm+'" data-tip="'+t+'"/><circle cx="'+x(e.dro_wer)+'" cy="'+yy+'" r="'+(hl?7.5:5.5)+'" fill="'+C.dro+'" data-tip="'+t+'"/>';
+    s+='<text x="'+(W-2)+'" y="'+(yy+4)+'" text-anchor="end" class="'+(hl?'ink b':'')+'">q '+(e.q<.01?'< 0.01':e.q.toFixed(2))+'</text>'});
+  s+='<text x="'+((L+W-R)/2)+'" y="'+(h-1)+'" text-anchor="middle">WER (%)</text>';
+  $('fG').style.height=h+'px';return s});
+const ac=ET['African & Caribbean English'];$('eG1').textContent=Math.round(ac.q*100)+'%';$('eG2').textContent=f1(ac.erm_wer)+' → '+f1(ac.dro_wer);
+
+/* H: rank heatmap */
+const U=D.unseen_sets,UG=Object.keys(U),UK=[['probe_loss','Probe loss'],['val_loss','Val loss'],['test_wer_erm','Test WER (ERM)']];
+const rank={};UK.forEach(([k])=>{[...UG].sort((a,b)=>U[b][k]-U[a][k]).forEach((g,i)=>{(rank[g]=rank[g]||{})[k]=i+1})});
+const UGs=[...UG].sort((a,b)=>rank[a].test_wer_erm-rank[b].test_wer_erm);
+$('tH').innerHTML='<thead><tr><th>Group</th>'+UK.map(k=>'<th class="n">'+k[1]+'</th>').join('')+'</tr></thead><tbody>'+UGs.map(g=>'<tr><td>'+esc(sh(g))+'</td>'+UK.map(([k,l])=>{const r=rank[g][k],a=Math.round((11-r)/10*85);return '<td class="n" style="background:color-mix(in srgb,var(--alt) '+a+'%,transparent);color:'+(a>45?'var(--panel)':'var(--ink)')+'" data-tip="'+esc(sh(g)+', '+l+': '+(k==='test_wer_erm'?f1(U[g][k])+'%':U[g][k].toFixed(2))+' (rank '+r+' of 10)')+'">'+r+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+
+/* I: variance share */
+const VK=[['accent','Accent'],['sex','Sex'],['accent_x_sex','Accent × sex']],vmax=.3;
+$('fI').innerHTML=VK.map(([k,l])=>{const sh_=vs.map(v=>v[k].share),ch=mean(vs.map(v=>v[k].chance)),m=mean(sh_);
+  return '<div class="bar" data-tip="'+esc(l+': '+pct(m)+' (seeds '+sh_.map(pct).join(', ')+'); chance '+pct(ch))+'"><div class="lbl">'+l+'</div><div class="tr"><div class="f" style="width:'+(m/vmax*100)+'%;background:'+C.alt+';opacity:.85"></div>'+
+  sh_.map(v=>'<span class="dot" style="left:'+(v/vmax*100)+'%"></span>').join('')+'<span class="chance" style="left:'+(ch/vmax*100)+'%"></span></div><div class="v">'+pct(m)+'</div></div>'}).join('');
+
+/* J: CV per-group */
+const CM=D.cv.many,CN=D.cv.nine,CG=Object.keys(CM.erm_wer).sort((a,b)=>CM.erm_wer[b]-CM.erm_wer[a]);
+const jmax=Math.max(...CG.flatMap(g=>[CM.per_group_diff[g],CN.per_group_diff[g]]))*1.05;
+$('fJ').innerHTML=CG.map(g=>{const a=CM.per_group_diff[g],b=CN.per_group_diff[g];
+  return '<div class="bar two" data-tip="'+esc(g+' (ERM WER '+f1(CM.erm_wer[g])+'): DRO − ERM '+sg(a)+' many speakers, '+sg(b)+' 9 per group')+'"><div class="lbl">'+esc(g)+'<small>'+f1(CM.erm_wer[g])+'</small></div><div class="tr" style="background:none"><div class="f" style="width:'+(a/jmax*100)+'%;background:'+C.dro+'"></div><div class="f" style="width:'+(b/jmax*100)+'%;background:'+C.alt+'"></div></div><div class="v v2"><span>'+sg(a)+'</span><span>'+sg(b)+'</span></div></div>'}).join('');
+$('eJ1').textContent=sg(mean(CM.summary_diff.overall_wer));$('eJ2').textContent=sg(mean(CN.summary_diff.overall_wer));
+
+/* K: label-free */
+const WL=D.whisper_clusters.layers,KX=['0','1','2','3','4','5','6','ecapa'],kv=(i,v,m)=>(i==='ecapa'?D.whisper_clusters.ecapa:WL[i])[v][m];
+const kPlot=(m,hi,ref,yl)=>(W,H)=>{
+  const L=54,R=10,T=10,B=30,x=i=>L+(W-L-R)*(i+(i===7?.6:0))/7.6,y=sc(0,hi,H-B,T);
+  let s=yAxis(y,ticks(0,hi,4),L,W-R,t=>m==='probe_acc'?Math.round(t*100)+'%':t.toFixed(2));
+  s+='<text transform="translate(12,'+((T+H-B)/2)+') rotate(-90)" text-anchor="middle" class="ink">'+yl+'</text>';
+  KX.forEach((k,i)=>{s+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle">'+(k==='ecapa'?'ECAPA':(W<360?k:'L'+k))+'</text>'});
+  if(ref!=null){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(ref)+'" y2="'+y(ref)+'" stroke="var(--ink)" stroke-dasharray="2 3" stroke-width="1.5"/><text x="'+(W-R)+'" y="'+(y(ref)+16)+'" text-anchor="end" class="ink">always guess largest group: '+pct(ref)+'</text>'}
+  [['raw',C.ink,'as is'],['sex_removed',C.alt,'sex removed']].forEach(([v,col,nm],si)=>{
+    const pts=KX.slice(0,7).map((k,i)=>x(i)+','+y(kv(k,v,m)));
+    s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2"/>';
+    KX.forEach((k,i)=>{const val=kv(k,v,m);s+='<circle cx="'+(x(i)+(i===7?(si?5:-5):0))+'" cy="'+y(val)+'" r="4.5" fill="'+col+'" stroke="var(--panel)" stroke-width="1.2" data-tip="'+esc((k==='ecapa'?'ECAPA':'Whisper layer '+k)+', '+nm+': '+(m==='probe_acc'?pct(val):val.toFixed(3)))+'"/>'});
+  });
+  return s};
+mount('fK1',kPlot('ari_accent',.1,null,'ARI vs accent (1 = perfect)'));mount('fK2',kPlot('probe_acc',.6,WL['3'].raw.probe_majority,'Accent guessed correctly'));
+$('tK').innerHTML=tbl(['Embedding','ARI, as is','ARI, sex removed','Probe, as is','Probe, sex removed'],KX.map(k=>[k==='ecapa'?'ECAPA':'Whisper layer '+k,kv(k,'raw','ari_accent').toFixed(3),kv(k,'sex_removed','ari_accent').toFixed(3),pct(kv(k,'raw','probe_acc')),pct(kv(k,'sex_removed','probe_acc'))]));
+
+/* L: speaker-count test */
+const SC=D.speaker_count_test,m2=a=>(mean(a)>0?'+':'')+mean(a).toFixed(2);
+$('eL').textContent=m2([SC.spk3_seed0[0],SC.spk3_seed1[0]])+' (3 speakers) vs '+m2([SC.cap60_seed0[0],SC.cap60_seed1[0]])+' (capped)';
+}
+
+fetch('story_data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(build).catch(e=>{$('status').textContent='Could not load the data file ('+e.message+'); charts are missing.'});
+}
+</script>
+</body>
+</html>

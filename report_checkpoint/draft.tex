@@ -1,0 +1,114 @@
+% draft.tex -- DRAFT checkpoint report (CS 445, due 12/03). A reference to build our own version from.
+% Every number comes from figures/story_data.json (see docs/findings.md). Limit: 2 pages.
+\documentclass[10pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[compact]{titlesec}
+\usepackage{enumitem}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\bibsep}{1pt}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\section}{0pt}{5pt}{1pt}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Checkpoint: Why Group DRO Doesn't Close Accent Gaps in Whisper}\\[2pt]
+Aiden Aquino and Josh Fuentes \quad CS 445, Fall 2026 \quad December 3, 2026
+\end{center}
+\vspace{-0.8em}
+
+\section{Question, and how it changed}
+Whisper \citep{Radford23} transcribes some accents worse than others. Group DRO \citep{Sagawa20} is a standard method for improving the worst-performing group: during training it keeps a weight per group, raises the weight of groups with high training loss, and samples groups equally. Our plan asked whether Group DRO with \emph{label-free} groups (clusters of speaker embeddings) could close accent gaps as well as Group DRO with true accent labels. Our first results showed that Group DRO with true labels does not beat plain fine-tuning, which leaves nothing for clusters to recover. We therefore changed the question to: \textbf{why doesn't Group DRO close accent gaps in fine-tuned Whisper?}
+
+\section{What we did}
+\begin{center}\small
+\begin{tabular}{@{}lp{0.80\textwidth}@{}}
+\toprule
+Model & Whisper-base (74M parameters), fine-tuned (lr $10^{-5}$, batch 16, early stopping on validation loss) \\
+Data & \textbf{EdAcc}: conversational English, 10 first-language groups; 86 train / 18 val / 18 test speakers. \textbf{Common Voice} 27.0 English: 14 varieties, 280 test speakers; many speakers per group, and a control with 9 per group \\
+Conditions & ERM (plain fine-tuning); ERM with group-balanced batches; Group DRO with true labels, with k-means clusters of speaker embeddings, and with random groups \\
+Metric & Word error rate (WER) on held-out speakers: overall and worst group; 3 seeds; 95\% intervals by resampling test speakers \\
+\bottomrule
+\end{tabular}
+\end{center}
+We implemented Group DRO ourselves. Our first version updated the weights only for groups present in each batch, so they drifted toward the largest groups; we fixed this with group-balanced batches and reran every DRO experiment. South Asian has one EdAcc test speaker, so we also report the worst group excluding it (``excl.\ SA'').
+
+\section{Result so far: Group DRO never helps}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig1_main_result.png}
+\caption{EdAcc test WER for each condition. Dots are seeds; the line and label give the mean of 3 seeds. Gray: ERM baselines; blue: Group DRO.}
+\label{fig:main}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+EdAcc, mean of 3 seeds (WER \%) & Overall & Worst (SA) & Worst excl.\ SA & Gap \\
+\midrule
+Zero-shot Whisper      & 28.7 & 46.4 & 38.1 & 29.3 \\
+ERM                    & \textbf{23.1} & 36.7 & \textbf{29.8} & 24.1 \\
+ERM, balanced batches  & 23.7 & 36.5 & 31.1 & 23.3 \\
+DRO, true labels       & 24.1 & 38.8 & 31.2 & 25.0 \\
+DRO, clusters          & 24.2 & 39.9 & 31.2 & 26.6 \\
+DRO, random groups     & 23.9 & 37.2 & 31.0 & 24.3 \\
+\bottomrule
+\end{tabular}
+\caption{EdAcc test WER, mean of 3 seeds (lower is better; bold = best). SA = South Asian (one test speaker).}
+\label{tab:main}
+\end{table}
+
+\begin{itemize}
+\item Every DRO variant is worse than ERM overall on every seed, and all 12 overall 95\% intervals are above zero. DRO with true labels: +1.6, +0.6, +0.7 points.
+\item True labels, clusters and random groups are indistinguishable (random minus true: $-0.9$, $+0.3$, $0.0$).
+\item No setting we tried fixes it (seed 0, overall vs.\ ERM): step size $\eta = 0.001$ / $0.1$: +1.4 / +3.7; group adjustment: +1.5; SpecAugment (vs.\ ERM with SpecAugment): +1.4; no stopping step beats ERM.
+\item On Common Voice, DRO is again worse (+0.6 overall with many speakers per group, +0.5 with 9), and all 14 groups get worse.
+\end{itemize}
+
+\section{Why it fails}
+\noindent\begin{minipage}[t]{0.36\textwidth}\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_cost_decomposition.png}
+\captionof{figure}{EdAcc overall WER per seed, going from ERM to ERM with balanced batches to full Group DRO.}
+\label{fig:why}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.61\textwidth}\vspace{0pt}
+\textbf{1. Most of the cost is balanced sampling.} Group DRO gives every group equal training time, so small groups' few recordings are repeated. ERM with the same balanced batches but no reweighting already costs +0.6, +0.7 and +0.6 points; the reweighting adds +1.0, $-0.1$ and +0.1 (Figure~\ref{fig:why}). Balanced sampling is what all three DRO variants share, which explains why their group definitions don't matter.
+
+\textbf{2. The reweighting follows group size, not difficulty.} Groups with more training speakers have higher training loss (Spearman $\rho = +0.97$), and DRO gives more weight to higher-loss groups ($\rho = +0.73$), so its weights largely tracked group size ($\rho = +0.65$, $p = 0.04$) rather than real difficulty (ERM test WER, $\rho = +0.25$, n.s.; Figure~\ref{fig:aim}). The hardest group, South Asian, gets a weight of about 0.05. When we raise the step size so that DRO puts 85\% of its weight on one group (African \& Caribbean), that group's WER still rises, from 29.4 to 34.7 (one seed, 2 test speakers).
+\end{minipage}
+
+% Optional if space allows: Common Voice variance-explained bar chart.
+% \begin{figure}[h]\centering
+% \includegraphics[width=0.45\textwidth]{figures/fig9_accent_vs_sex.png}
+% \caption{Share of the differences in WER between Common Voice test speakers explained by accent group, sex, or both (ERM, 3 seeds); dotted lines: shuffled labels.}
+% \end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig5_why_it_misaims.png}
+\caption{The chain behind DRO's weights on EdAcc (10 groups; weights are the mean of true-label DRO seeds 1--2). Left to right: training speakers vs.\ training loss, training loss vs.\ DRO weight $q$, and real difficulty vs.\ $q$.}
+\label{fig:aim}
+\end{figure}
+
+\textbf{3. Accent explains little of who Whisper struggles with.} On Common Voice, accent group explains 18\% of the variance in WER between test speakers (chance: about 5\%) and sex 3\%. Most of the difference is individual. On EdAcc, three separate sets of unseen speakers disagree about which groups are hardest (rank correlations 0.37, 0.38, 0.62), so there is no stable target to up-weight. A version of DRO that sets its weights from held-out speakers did not beat ERM trained on the same speakers (+0.9 with balanced batches, +0.3 with natural batches; one seed).
+
+\textbf{4. Label-free clusters don't find accent.} k-means clusters of speaker embeddings (ECAPA and every Whisper encoder layer) agree with accent at an adjusted Rand index of at most 0.08. A linear classifier can still predict accent from the same embeddings (56\% at Whisper layers 3--4 vs.\ 17\% for always guessing the largest group), so accent is present but is not one of the main differences between speakers.
+
+\section{Next steps (poster draft, Dec 10)}
+Compare our DRO training loop with Sagawa et al.'s released code, in particular how it samples batches; add seeds to the single-seed checks ($\eta = 0.1$, held-out-speaker DRO); check our sex-direction removal for Whisper embeddings; and build the poster around the ``why'' story.
+
+{\footnotesize
+\bibliographystyle{apalike}
+\bibliography{refs}}
+
+\end{document}

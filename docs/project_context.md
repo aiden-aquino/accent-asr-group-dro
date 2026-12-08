@@ -29,6 +29,7 @@ Last updated: 2026-11-29.
 ## Bibliography status
 - **Citations:** [annote.bib](annote.bib) (7 papers; van Zee 2024 optional 8th, commented out).
   - Dataset papers are cited in the plan and README only, **not** in the annotated bib: **EdAcc** (Sanabria et al., 2023; ⚠ details unverified) and **L2-ARCTIC** (Zhao et al., 2018). Keep Sanabria23 out of the Overleaf bib, or `\nocite{*}` prints it as an unannotated entry.
+  - Method papers are cited in the poster/report only, **not** in the annotated bib: **SpecAugment** (Park, Chan, Zhang, Chiu, Zoph, Cubuk & Le, 2019, Interspeech 2019; arXiv 1904.08779; ⚠ details unverified). Cite it wherever SpecAugment is named (the DRO + SpecAugment rescue attempt); no annotation needed.
 - **Submission format:** one Overleaf `main.tex` with the project plan first, then `\newpage` and the annotated bibliography (heading renamed with `\renewcommand{\refname}{Annotated Bibliography}`), `geometry` with 1in margins. [project_plan.md](project_plan.md) is a markdown copy of the submitted plan.
 - **Summaries:** written by us in Overleaf.
   - Drafted: Sagawa, Sohoni, Koenecke, Dheram.
@@ -108,6 +109,7 @@ Last updated: 2026-11-29.
 
 ## Open to-dos
 - [ ] Verify the EdAcc citation details (Sanabria et al., ICASSP 2023: authors, pages, DOI) for the plan/poster
+- [ ] Verify the SpecAugment citation (Park et al., 2019: authors, venue, pages) and add it to the poster/report references if SpecAugment is mentioned
 - [x] Decide the true-label grouping for EdAcc (check Swain's grouping); save the label → group mapping in the repo
 - [x] Build the speaker split ([metadata/split.json](../metadata/split.json))
 - [x] Set up the GL66 (see Environment notes)

@@ -1,0 +1,148 @@
+% main.tex -- SKELETON for our checkpoint report (CS 445, due 12/03). Limit: 2 pages incl. figures.
+% Write the text in each section; the % TODO notes list the points and exact numbers to use.
+% All numbers come from figures/story_data.json (see docs/findings.md). draft.tex is a full example.
+% LaTeX: \% for percent, \& for ampersand (African \& Caribbean), --- for dashes, ``quotes''.
+\documentclass[10pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[compact]{titlesec}
+\usepackage{enumitem}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\bibsep}{1pt}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\section}{0pt}{5pt}{1pt}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Checkpoint: Why Group DRO Doesn't Close Accent Gaps in Whisper}\\[2pt]
+Aiden Aquino and Josh Fuentes \quad CS 445, Fall 2026 \quad December 3, 2026
+\end{center}
+\vspace{-0.8em}
+
+\section{Question, and how it changed}
+% TODO (one paragraph):
+% - Problem: Whisper \citep{Radford23} is worse for some accents.
+% - Group DRO \citep{Sagawa20} in one line: keeps a weight per group, raises the weight of
+%   high-training-loss groups, samples groups equally. (No claims about what the paper found.)
+% - Original plan: label-free groups (clusters of speaker embeddings) vs true accent labels.
+% - What changed: DRO with true labels didn't beat plain fine-tuning, so nothing for clusters
+%   to recover -> new question: why doesn't Group DRO close accent gaps in fine-tuned Whisper?
+
+\section{What we did}
+\begin{center}\small
+\begin{tabular}{@{}lp{0.80\textwidth}@{}}
+\toprule
+Model & Whisper-base (74M parameters), fine-tuned (lr $10^{-5}$, batch 16, early stopping on validation loss) \\
+Data & \textbf{EdAcc}: conversational English, 10 first-language groups; 86 train / 18 val / 18 test speakers. \textbf{Common Voice} 27.0 English: 14 varieties, 280 test speakers; many speakers per group, and a control with 9 per group \\
+Conditions & ERM (plain fine-tuning); ERM with group-balanced batches; Group DRO with true labels, with k-means clusters of speaker embeddings, and with random groups \\
+Metric & Word error rate (WER) on held-out speakers: overall and worst group; 3 seeds; 95\% intervals by resampling test speakers \\
+\bottomrule
+\end{tabular}
+\end{center}
+% TODO (2-3 sentences):
+% - We implemented Group DRO ourselves. Bug: weights updated only for groups in the batch ->
+%   drifted toward the largest groups. Fix: group-balanced batches; reran every DRO run.
+% - South Asian has ONE EdAcc test speaker -> also report worst group excl. South Asian ("excl. SA").
+
+\section{Result so far: Group DRO never helps}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig1_main_result.png}
+\caption{% TODO caption. Content: EdAcc test WER per condition; dots = seeds, line/label = mean of 3; gray = ERM, blue = DRO.
+}
+\label{fig:main}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+EdAcc, mean of 3 seeds (WER \%) & Overall & Worst (SA) & Worst excl.\ SA & Gap \\
+\midrule
+Zero-shot Whisper      & 28.7 & 46.4 & 38.1 & 29.3 \\
+ERM                    & \textbf{23.1} & 36.7 & \textbf{29.8} & 24.1 \\
+ERM, balanced batches  & 23.7 & 36.5 & 31.1 & 23.3 \\
+DRO, true labels       & 24.1 & 38.8 & 31.2 & 25.0 \\
+DRO, clusters          & 24.2 & 39.9 & 31.2 & 26.6 \\
+DRO, random groups     & 23.9 & 37.2 & 31.0 & 24.3 \\
+\bottomrule
+\end{tabular}
+\caption{% TODO caption. Content: mean of 3 seeds, lower is better, bold = best, SA = South Asian (1 test speaker).
+}
+\label{tab:main}
+\end{table}
+
+% TODO (bullets):
+% - Every DRO variant worse than ERM overall on every seed; all 12 overall 95% intervals above 0.
+%   DRO true labels: +1.6, +0.6, +0.7.
+% - True labels = clusters = random (random minus true: -0.9, +0.3, 0.0).
+% - Fixes don't help (seed 0, overall vs ERM): eta 0.001 / 0.1: +1.4 / +3.7; group adjustment +1.5;
+%   SpecAugment +1.4 (vs ERM+SpecAugment; cite Park19 once verified); no stopping step beats ERM.
+% - Common Voice: +0.6 (many speakers/group), +0.5 (9/group); all 14 groups worse.
+%   (Gap narrows slightly with many speakers only because easy groups got worse more: leveling down.)
+
+\section{Why it fails}
+\noindent\begin{minipage}[t]{0.36\textwidth}\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_cost_decomposition.png}
+\captionof{figure}{% TODO caption. Content: EdAcc overall WER per seed: ERM -> ERM balanced -> Group DRO.
+}
+\label{fig:why}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.61\textwidth}\vspace{0pt}
+% TODO point 1 -- Most of the cost is balanced sampling:
+% - equal training time per group -> small groups' few recordings repeated.
+% - balanced batches alone: +0.6, +0.7, +0.6; reweighting on top: +1.0, -0.1, +0.1 (Fig. \ref{fig:why}).
+% - shared by all DRO variants -> why labels / clusters / random don't matter.
+
+% TODO point 2 -- The reweighting follows group size, not difficulty (Fig. \ref{fig:aim}):
+% - speakers -> training loss rho +0.97; training loss -> q rho +0.73;
+%   speakers -> q rho +0.65 (p = 0.04); real difficulty (ERM test WER) -> q rho +0.25 (n.s.).
+% - South Asian (hardest) gets q ~ 0.05.
+% - eta = 0.1: 85% of weight on African & Caribbean, its WER still rises 29.4 -> 34.7 (1 seed, 2 test speakers).
+\end{minipage}
+
+% Optional if space allows: Common Voice variance-explained bar chart.
+% \begin{figure}[h]\centering
+% \includegraphics[width=0.45\textwidth]{figures/fig9_accent_vs_sex.png}
+% \caption{...}
+% \end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig5_why_it_misaims.png}
+\caption{% TODO caption. Content: EdAcc, 10 groups, q = mean of true-label DRO seeds 1-2; panels: speakers vs training loss, training loss vs q, real difficulty vs q.
+}
+\label{fig:aim}
+\end{figure}
+
+% TODO point 3 -- Accent explains little of who Whisper struggles with:
+% - Common Voice: accent explains 18% of between-speaker WER variance (chance ~5%), sex 3%.
+% - EdAcc: 3 disjoint sets of unseen speakers disagree on the hardest groups (0.37, 0.38, 0.62).
+% - Held-out-speaker DRO vs ERM on the same 68 speakers: +0.9 (balanced), +0.3 (natural); 1 seed.
+
+% TODO point 4 -- Label-free clusters don't find accent:
+% - k-means on ECAPA and every Whisper encoder layer: ARI vs accent <= 0.08.
+% - linear probe: 56% at Whisper layers 3-4 (ECAPA 42%) vs 17% always-guess-largest -> accent present but minor.
+% - (Don't claim the clusters found "voice and sex": not what the chart measures.)
+
+\section{Next steps (poster draft, Dec 10)}
+% TODO (short):
+% - Compare our DRO loop with Sagawa et al.'s released code (esp. batch sampling).
+% - More seeds for single-seed checks (eta = 0.1, held-out-speaker DRO).
+% - Check the sex-direction removal for Whisper embeddings.
+% - Verify citations (EdAcc, SpecAugment, ECAPA); build the poster around the "why" story.
+
+{\footnotesize
+\bibliographystyle{apalike}
+\bibliography{refs}}
+
+\end{document}
