@@ -124,6 +124,7 @@ Last updated: 2026-11-29.
 - [ ] Update the results dashboard and `make_figures.py` (seed averaging, 4+ runs, sex-removed clusters, DRO weights figure)
 - [x] ~~Submit the L2-ARCTIC request form~~ (dropped 2026-11-30: EdAcc results now serve as the fallback)
 - [ ] Check what format the poster draft should be (printed, on a laptop, or PDF) and JMU's print turnaround
+- [ ] Poster (decided 2026-12-08: LaTeX tikzposter, 36×24, JMU purple/gold): [poster/poster.tex](../poster/poster.tex); charts from `python src/make_poster_figures.py` (reads only figures/story_data.json → poster/figures/p_*.pdf); Overleaf upload = poster/poster_overleaf.zip (rebuild after changes). All text is a DRAFT to rewrite in our own words; verify the EdAcc, Common Voice, SpecAugment and ECAPA citations (red on the poster)
 - [x] Mirror the EdAcc switch in the Overleaf version of the plan
 - [x] Fill in names (README, project plan)
 - [ ] Add partner as a GitHub collaborator
