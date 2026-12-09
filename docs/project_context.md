@@ -29,7 +29,8 @@ Last updated: 2026-11-29.
 ## Bibliography status
 - **Citations:** [annote.bib](annote.bib) (7 papers; van Zee 2024 optional 8th, commented out).
   - Dataset papers are cited in the plan and README only, **not** in the annotated bib: **EdAcc** (Sanabria et al., 2023; ⚠ details unverified) and **L2-ARCTIC** (Zhao et al., 2018). Keep Sanabria23 out of the Overleaf bib, or `\nocite{*}` prints it as an unannotated entry.
-  - Method papers are cited in the poster/report only, **not** in the annotated bib: **SpecAugment** (Park, Chan, Zhang, Chiu, Zoph, Cubuk & Le, 2019, Interspeech 2019; arXiv 1904.08779; ⚠ details unverified). Cite it wherever SpecAugment is named (the DRO + SpecAugment rescue attempt); no annotation needed.
+  - Method papers are cited in the poster/report only, **not** in the annotated bib: **SpecAugment** (Park et al., Interspeech 2019) and **ECAPA-TDNN** (Desplanques et al., Interspeech 2020). No annotation needed.
+  - **Verified 2026-12-09** against official pages (arXiv / ACL Anthology / ISCA archive), entries in [report_checkpoint/refs.bib](../report_checkpoint/refs.bib): EdAcc (Sanabria, Bogoychev, Markl, Carmantini, Klejch & Bell, ICASSP 2023; ⚠ pages and IEEE DOI still unverified, IEEE page unreadable), Common Voice (Ardila et al., LREC 2020, pp. 4218–4222), SpecAugment (Park et al., Interspeech 2019, pp. 2613–2617), ECAPA-TDNN (Desplanques, Thienpondt & Demuynck, Interspeech 2020, pp. 3830–3834).
 - **Submission format:** one Overleaf `main.tex` with the project plan first, then `\newpage` and the annotated bibliography (heading renamed with `\renewcommand{\refname}{Annotated Bibliography}`), `geometry` with 1in margins. [project_plan.md](project_plan.md) is a markdown copy of the submitted plan.
 - **Summaries:** written by us in Overleaf.
   - Drafted: Sagawa, Sohoni, Koenecke, Dheram.
@@ -108,8 +109,8 @@ Last updated: 2026-11-29.
 - **Fallback (updated 2026-11-30):** EdAcc is a complete, defensible result on its own (no DRO variant beats ERM, explained by the q weights; clusters capture sex, not accent). If Common Voice fails (data, time, or bugs), the poster stands on EdAcc alone with Common Voice as future work. L2-ARCTIC is no longer needed as a backup.
 
 ## Open to-dos
-- [ ] Verify the EdAcc citation details (Sanabria et al., ICASSP 2023: authors, pages, DOI) for the plan/poster
-- [ ] Verify the SpecAugment citation (Park et al., 2019: authors, venue, pages) and add it to the poster/report references if SpecAugment is mentioned
+- [x] Verify the EdAcc citation details (authors, venue done 2026-12-09; ⚠ pages/IEEE DOI only if needed for the report)
+- [x] Verify the SpecAugment citation and add it to the poster references (2026-12-09)
 - [x] Decide the true-label grouping for EdAcc (check Swain's grouping); save the label → group mapping in the repo
 - [x] Build the speaker split ([metadata/split.json](../metadata/split.json))
 - [x] Set up the GL66 (see Environment notes)
@@ -124,7 +125,7 @@ Last updated: 2026-11-29.
 - [ ] Update the results dashboard and `make_figures.py` (seed averaging, 4+ runs, sex-removed clusters, DRO weights figure)
 - [x] ~~Submit the L2-ARCTIC request form~~ (dropped 2026-11-30: EdAcc results now serve as the fallback)
 - [ ] Check what format the poster draft should be (printed, on a laptop, or PDF) and JMU's print turnaround
-- [ ] Poster (decided 2026-12-08: LaTeX tikzposter, 36×24, JMU purple/gold): [poster/poster.tex](../poster/poster.tex); charts from `python src/make_poster_figures.py` (reads only figures/story_data.json → poster/figures/p_*.pdf); Overleaf upload = poster/poster_overleaf.zip (rebuild after changes). All text is a DRAFT to rewrite in our own words; verify the EdAcc, Common Voice, SpecAugment and ECAPA citations (red on the poster)
+- [ ] Poster: final version drafted 2026-12-09 in [poster/poster.tex](../poster/poster.tex) (LaTeX tikzposter, 36×24; the original beige design; the purple card redesign was rejected, kept in git at fae3db7). Uses the report figures in figures/, now 300 dpi: `python src/make_story_figures.py --from-json --dpi 300` (redraws from story_data.json, no outputs/ needed). Overleaf upload = poster/poster_overleaf.zip (rebuild after changes). Remaining: team review of the wording, peer-review fixes after 12/10, print by 12/14
 - [x] Mirror the EdAcc switch in the Overleaf version of the plan
 - [x] Fill in names (README, project plan)
 - [ ] Add partner as a GitHub collaborator

@@ -373,11 +373,28 @@ FIGS = [fig_main, fig_diffs, fig_rescue, fig_decomp, fig_misaim, fig_eta, fig_un
         fig_labelfree, fig_speakers]
 
 
+def load_json():
+    """story_data.json as collect() returns it (JSON turned the seed keys into strings)."""
+    d = json.loads((FIG / "story_data.json").read_text(encoding="utf-8"))
+    for c in d["edacc_conditions"].values():
+        c["seeds"] = {int(s): v for s, v in c["seeds"].items()}
+    return d
+
+
 def main():
+    # --from-json: redraw from figures/story_data.json (no outputs/ needed, e.g. on a laptop without the runs)
+    # --dpi N:     resolution of the PNGs (default 150; 300 for the printed poster)
+    from_json = "--from-json" in sys.argv
+    if "--dpi" in sys.argv:
+        import matplotlib
+        matplotlib.rcParams["savefig.dpi"] = int(sys.argv[sys.argv.index("--dpi") + 1])
     FIG.mkdir(exist_ok=True)
-    d = collect()
-    (FIG / "story_data.json").write_text(json.dumps(d, indent=1, default=float), encoding="utf-8")
-    print("wrote figures/story_data.json")
+    if from_json:
+        d = load_json()
+    else:
+        d = collect()
+        (FIG / "story_data.json").write_text(json.dumps(d, indent=1, default=float), encoding="utf-8")
+        print("wrote figures/story_data.json")
     plt = plt_setup()
     for f in FIGS:
         f(plt, d)

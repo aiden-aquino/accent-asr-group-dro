@@ -1,8 +1,7 @@
-% refs.bib -- references for the 12/03 checkpoint report.
+% refs.bib -- references for the 12/03 checkpoint report and the poster.
 % Sagawa20 and Radford23 are copied from docs/annote.bib (verified there), without annote fields.
-% The commented-out entries at the bottom are NOT verified yet. BibTeX ignores them only
-% because the "at" sign before InProceedings is missing. Check authors, venue, pages and DOI
-% against the paper itself, then delete the percent signs and add the "at" sign back.
+% Sanabria23, Ardila20, Park19 and Desplanques20 verified 2026-12-09 against their official pages
+% (arXiv, ACL Anthology, ISCA archive). Sanabria23: pages and IEEE DOI still unverified (IEEE page unreadable).
 
 @InProceedings{Sagawa20,
   author    = {Shiori Sagawa and Pang Wei Koh and Tatsunori B. Hashimoto and Percy Liang},
@@ -21,26 +20,39 @@
   pages     = {28492--28518}
 }
 
-% UNVERIFIED (EdAcc dataset paper): Sanabria et al., ICASSP 2023. Check authors, pages, DOI.
-% InProceedings{Sanabria23,
-%   author    = {Ramon Sanabria and others},
-%   title     = {The {E}dinburgh {I}nternational {A}ccents of {E}nglish {C}orpus: Towards the Democratization of {E}nglish {ASR}},
-%   booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
-%   year      = {2023}
-% }
+% Verified from https://arxiv.org/abs/2303.18110 ("Accepted to IEEE ICASSP 2023"). Pages/DOI not verified.
+@InProceedings{Sanabria23,
+  author    = {Ramon Sanabria and Nikolay Bogoychev and Nina Markl and Andrea Carmantini and Ondrej Klejch and Peter Bell},
+  title     = {The {E}dinburgh {I}nternational {A}ccents of {E}nglish {C}orpus: Towards the Democratization of {E}nglish {ASR}},
+  booktitle = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  year      = {2023}
+}
 
-% UNVERIFIED (SpecAugment): Park, Chan, Zhang, Chiu, Zoph, Cubuk & Le, Interspeech 2019, arXiv 1904.08779.
-% InProceedings{Park19,
-%   author    = {Daniel S. Park and William Chan and Yu Zhang and Chung-Cheng Chiu and Barret Zoph and Ekin D. Cubuk and Quoc V. Le},
-%   title     = {{SpecAugment}: A Simple Data Augmentation Method for Automatic Speech Recognition},
-%   booktitle = {Proceedings of Interspeech 2019},
-%   year      = {2019}
-% }
+% Verified from https://aclanthology.org/2020.lrec-1.520/
+@InProceedings{Ardila20,
+  author    = {Rosana Ardila and Megan Branson and Kelly Davis and Michael Kohler and Josh Meyer and Michael Henretty and Reuben Morais and Lindsay Saunders and Francis Tyers and Gregor Weber},
+  title     = {Common Voice: A Massively-Multilingual Speech Corpus},
+  booktitle = {Proceedings of the Twelfth Language Resources and Evaluation Conference (LREC)},
+  year      = {2020},
+  pages     = {4218--4222}
+}
 
-% UNVERIFIED (ECAPA-TDNN speaker embeddings): Desplanques et al., Interspeech 2020.
-% InProceedings{Desplanques20,
-%   author    = {Brecht Desplanques and Jenthe Thienpondt and Kris Demuynck},
-%   title     = {{ECAPA-TDNN}: Emphasized Channel Attention, Propagation and Aggregation in {TDNN} Based Speaker Verification},
-%   booktitle = {Proceedings of Interspeech 2020},
-%   year      = {2020}
-% }
+% Verified from https://www.isca-archive.org/interspeech_2019/park19e_interspeech.html
+@InProceedings{Park19,
+  author    = {Daniel S. Park and William Chan and Yu Zhang and Chung-Cheng Chiu and Barret Zoph and Ekin D. Cubuk and Quoc V. Le},
+  title     = {{SpecAugment}: A Simple Data Augmentation Method for Automatic Speech Recognition},
+  booktitle = {Proceedings of Interspeech 2019},
+  year      = {2019},
+  pages     = {2613--2617},
+  doi       = {10.21437/Interspeech.2019-2680}
+}
+
+% Verified from https://www.isca-archive.org/interspeech_2020/desplanques20_interspeech.html
+@InProceedings{Desplanques20,
+  author    = {Brecht Desplanques and Jenthe Thienpondt and Kris Demuynck},
+  title     = {{ECAPA-TDNN}: Emphasized Channel Attention, Propagation and Aggregation in {TDNN} Based Speaker Verification},
+  booktitle = {Proceedings of Interspeech 2020},
+  year      = {2020},
+  pages     = {3830--3834},
+  doi       = {10.21437/Interspeech.2020-2650}
+}

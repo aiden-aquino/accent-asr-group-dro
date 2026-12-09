@@ -1,10 +1,9 @@
-% poster.tex -- our CS 445 poster (36in x 24in landscape). Draft for the 12/10 peer review.
-% Every text block is a DRAFT placeholder carrying the right numbers (docs/findings.md,
-% figures/story_data.json): rewrite the wording in your own words.
-% Figures: python src/make_poster_figures.py  -> poster/figures/p_*.pdf
-% Build:   latexmk -pdf poster.tex    (Overleaf: New Project > Upload Project > poster_overleaf.zip)
-% LaTeX: \% for percent, \& for ampersand, --- for dashes.
-\documentclass[17pt, margin=0in, innermargin=0.55in, blockverticalspace=0.32in, colspace=0.45in, subcolspace=0in]{tikzposter}
+% poster.tex -- CS 445 poster (36in x 24in landscape): Group DRO and accent fairness in Whisper.
+% Every number comes from docs/findings.md / figures/story_data.json.
+% Figures:  python src/make_story_figures.py --from-json --dpi 300   (writes ../figures/*.png)
+% Build:    latexmk -pdf poster.tex   (Overleaf: New Project > Upload Project > poster_overleaf.zip)
+% References: report_checkpoint/refs.bib (verified entries). LaTeX: \% for percent, \& for ampersand.
+\documentclass[17pt, margin=0in, innermargin=0.5in, blockverticalspace=0.3in, colspace=0.45in, subcolspace=0in]{tikzposter}
 \geometry{paperwidth=36in, paperheight=24in}
 \makeatletter
 \setlength{\TP@visibletextwidth}{\textwidth-2\TP@innermargin}
@@ -15,32 +14,26 @@
 \usepackage[T1]{fontenc}
 \usepackage[default]{lato}
 \usepackage{graphicx}
+\usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{qrcode}
-\usetikzlibrary{positioning, arrows.meta, calc}
-\graphicspath{{figures/}}
-\setlist{nosep, leftmargin=1.1em, itemsep=0.35em, label={\color{purple}\raisebox{0.1em}{\scriptsize$\blacksquare$}}}
-\usepackage{amssymb}
-\usepackage{array}
+\graphicspath{{figures/}{../figures/}}  % figures/ in Overleaf, ../figures/ in the repo
+\setlist{nosep, leftmargin=1em, itemsep=0.2em}
 
-% ------------------------------------------------------------------ palette (same hexes as src/make_poster_figures.py)
-\definecolor{jmu}{HTML}{450084}       % JMU purple: title bar, headings
-\definecolor{purple}{HTML}{5B2A9E}    % Group DRO in the charts
-\definecolor{gold}{HTML}{D9A21B}      % highlight
-\definecolor{goldtint}{HTML}{FBF1D6}
-\definecolor{purpletint}{HTML}{EEE8F6}
-\definecolor{ink}{HTML}{1E1B24}
-\definecolor{mute}{HTML}{6B6670}
-\definecolor{paper}{HTML}{F3F0EB}
-
-\definecolorstyle{jmucards}{}{%
+% Colours match the figures: blue = Group DRO, gray = ERM baselines.
+\definecolor{dro}{HTML}{2A7BE4}
+\definecolor{erm}{HTML}{5F5F5F}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{paper}{HTML}{F4F2EE}
+\definecolor{jmu}{HTML}{450084}   % JMU purple, title bar only
+\definecolorstyle{clean}{}{%
   \colorlet{backgroundcolor}{paper}
   \colorlet{framecolor}{paper}
   \colorlet{titlebgcolor}{jmu}
   \colorlet{titlefgcolor}{white}
-  \colorlet{blocktitlebgcolor}{white}
+  \colorlet{blocktitlebgcolor}{paper}
   \colorlet{blocktitlefgcolor}{jmu}
-  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodybgcolor}{paper}
   \colorlet{blockbodyfgcolor}{ink}
   \colorlet{innerblocktitlebgcolor}{white}
   \colorlet{innerblocktitlefgcolor}{ink}
@@ -48,207 +41,200 @@
   \colorlet{innerblockbodyfgcolor}{ink}
   \colorlet{notefgcolor}{ink}
   \colorlet{notebgcolor}{white}
-  \colorlet{noteframecolor}{jmu}
+  \colorlet{noteframecolor}{dro}
 }
-\usecolorstyle{jmucards}
+\usecolorstyle{clean}
 \usebackgroundstyle{Default}
 \usetitlestyle{Filled}
+\useblockstyle[titleinnersep=0.25cm, bodyinnersep=0.35cm]{Minimal}
 
-% White rounded card; the title sits inside the card.
-\defineblockstyle{Card}{titlewidthscale=1, bodywidthscale=1, titleleft, titleoffsetx=0pt, titleoffsety=0pt,
-  bodyoffsetx=0pt, bodyoffsety=0pt, bodyverticalshift=-0.34in, roundedcorners=14, linewidth=0pt,
-  titleinnersep=0.32in, bodyinnersep=0.38in}{
-  \ifBlockHasTitle
-    \fill[blockbodybgcolor, rounded corners=\blockroundedcorners] (blockbody.south west) rectangle (blocktitle.north east);
-  \else
-    \fill[blockbodybgcolor, rounded corners=\blockroundedcorners] (blockbody.south west) rectangle (blockbody.north east);
-  \fi
-}
-\useblockstyle{Card}
-% every card body ragged-right (no stretched word gaps); our blocks never use the optional [..] argument
-\let\TPblock\block
-\renewcommand{\block}[2]{\TPblock{#1}{\raggedright #2}}
+\newcommand{\hl}[1]{\textcolor{dro}{\textbf{#1}}}
+\newcommand{\fig}[1]{\par\vspace{0.2em}\centering\includegraphics[width=\linewidth]{#1}\par\raggedright\vspace{0.3em}}
+\newcommand{\cit}[1]{{\color{erm}[#1]}}
 
-% ------------------------------------------------------------------ helpers
-\newcommand{\hl}[1]{\textcolor{purple}{\textbf{#1}}}
-\newcommand{\badge}[1]{\tikz[baseline=(b.base)]\node[circle, fill=gold, text=jmu, font=\bfseries\Large,
-  minimum size=1.35em, inner sep=0pt](b){#1};\hspace{0.4em}}
-\newcommand{\verify}[1]{\textcolor{red}{\small[#1: verify]}}
-\newcommand{\fignote}[1]{{\small\color{mute}#1\par}}
-% big-number tile
-\newcommand{\tile}[2]{\begin{tikzpicture}[baseline=(n.north)]
-  \node[fill=jmu, rounded corners=14pt, text width=3.75in, minimum height=1.8in, inner sep=0.24in,
-        text=white, align=flush left, anchor=north west] (n) at (0,0)
-  {{\fontsize{70}{70}\selectfont\bfseries\color{gold}#1}\\[0.3em]{\large #2}};
-\end{tikzpicture}}
-% "we tried" chip
-\newcommand{\chip}[2]{\tikz[baseline=(c.base)]\node[fill=purpletint, rounded corners=10pt, inner xsep=0.5em,
-  inner ysep=0.35em](c){#1 \;\textbf{\color{purple}#2}};}
-
-% ------------------------------------------------------------------ title bar
-\makeatletter
-\settitle{%
-  \begin{minipage}[c]{0.83\linewidth}
-    \raggedright
-    {\fontsize{74}{82}\selectfont\bfseries\color{white}\@title\par}
-    \vspace{0.3em}
-    {\huge\color{gold}With true accent labels, speaker clusters or random groups, Group DRO made fine-tuned Whisper \emph{worse}.\par}
-    \vspace{0.5em}
-    {\Large\color{white}\@author\par}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.12\linewidth}
-    \centering
-    {\setlength{\fboxsep}{0.15in}\colorbox{white}{\qrcode[height=2.1in]{https://github.com/aiden-aquino/accent-asr-group-dro}}}\\[0.25em]
-    {\large\color{white} code \& results}
-  \end{minipage}}
-\makeatother
-
-\title{Why Group DRO doesn't close accent gaps in Whisper}
-\author{Aiden Aquino \quad\textbullet\quad Josh Fuentes \qquad James Madison University \;\textbullet\; CS 445 Machine Learning, Fall 2026}
+\title{Group DRO doesn't close accent gaps in Whisper, and here's why}
+\author{Aiden Aquino \quad\textbullet\quad Josh Fuentes \qquad James Madison University \quad\textbullet\quad CS 445 Machine Learning, Fall 2026}
 \institute{}
 
 \begin{document}
-\maketitle[width=\paperwidth, roundedcorners=0, linewidth=0, innersep=0.45in, titletotopverticalspace=0in, titletoblockverticalspace=0.4in]
+\maketitle[width=\paperwidth, roundedcorners=0, linewidth=0, innersep=0.35in, titletotopverticalspace=0in, titletoblockverticalspace=0.2in]
 
 \begin{columns}
 
-% ===================================================== COLUMN 1: question, method, label-free groups
-\column{0.28}
+% ===================================================== COLUMN 1: question, setup, label-free groups, Common Voice
+\column{0.295}
 
-\block{\badge{1}The question}{
-  % DRAFT -- rewrite in your own words
-  Zero-shot Whisper-base is \hl{29 WER points} worse on its hardest accent group than its easiest (EdAcc).
-
-  \vspace{0.5em}
-  \textbf{Group DRO} [Sagawa20] is the standard way to train for the worst group, but it needs group labels.
-  Could \textbf{speaker clusters} stand in for accent labels?
-
-  \vspace{0.7em}
-  \tikz\node[fill=purpletint, rounded corners=10pt, text width=0.86\linewidth, inner sep=0.35in, align=left]
-  {\Large\bfseries\color{jmu} When does Group DRO close accent gaps in Whisper, and why doesn't it here?};
-}
-
-\block{\badge{2}What we compared}{
-  % DRAFT -- method diagram
-  \centering
-  \begin{tikzpicture}[
-      pill/.style={draw=none, fill=purpletint, rounded corners=10pt, text width=2.75in, align=flush center, inner sep=0.14in, font=\normalsize},
-      box/.style={fill=jmu, text=white, rounded corners=12pt, text width=4.1in, align=flush left, inner sep=0.22in, font=\normalsize},
-      arr/.style={-{Stealth[length=0.26in]}, line width=4pt, draw=gold}]
-    \node[pill] (t) {true accent labels};
-    \node[pill, below=0.14in of t] (c) {speaker clusters (no labels)};
-    \node[pill, below=0.14in of c] (r) {random groups};
-    \node[box, right=0.6in of c] (dro) {\textbf{\Large Group DRO}\\[0.2em]
-      \textcolor{gold}{\textbf{1}}\; sample every group equally\\
-      \textcolor{gold}{\textbf{2}}\; upweight the group with the highest \emph{training} loss\\[0.2em]
-      $\rightarrow$ fine-tune Whisper-base [Radford23]};
-    \foreach \n in {t, c, r} \draw[arr] (\n.east) -- (dro.west);
-  \end{tikzpicture}
-
-  \vspace{0.5em}
+\block{The question}{
   \raggedright
-  Baseline: \textbf{ERM} (plain fine-tuning). Measured: WER per accent group on unseen speakers, 3 seeds.
-
-  \vspace{0.5em}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}@{\hspace{0.05\linewidth}}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
-    \textbf{\color{jmu}EdAcc} \verify{cite} & \textbf{\color{jmu}Common Voice} \verify{cite} \\
-    conversational, mostly non-native; 10 first-language groups; \hl{5--14} speakers each
-    & read speech; 14 English varieties; up to \hl{120} speakers each \\
-  \end{tabular}
-}
-
-\block{\badge{3}Clusters find voice, not accent}{
-  % DRAFT
-  \includegraphics[width=\linewidth]{p_label_free.pdf}
+  Out of the box, Whisper-base \cit{1} is \hl{29 WER points} worse on its hardest accent group
+  than on its easiest (EdAcc).
 
   \vspace{0.4em}
-  Speaker-embedding clusters split by \textbf{sex}, not accent. Accent \emph{is} in Whisper's middle layers
-  (\hl{56\%} probe accuracy vs 17\% chance), but it's a minor direction next to voice.
-}
-
-% ===================================================== COLUMN 2: headline numbers, result, cost, fixes
-\column{0.40}
-
-\block{}{
-  % DRAFT -- headline numbers
-  \centering
-  \tile{+1.0}{WER points \emph{worse} than plain fine-tuning}\hfill
-  \tile{14/14}{Common Voice accent groups got worse}\hfill
-  \tile{18\%}{of WER differences between speakers come from accent}
-}
-
-\block{\badge{4}Group DRO never beats plain fine-tuning}{
-  % DRAFT
-  \includegraphics[width=\linewidth]{p_main_result.pdf}
-  \fignote{EdAcc, 18 test speakers. Dots = 3 seeds, bars = mean. *Worst group excluding South Asian, which has one test speaker.}
+  \textbf{Group DRO} \cit{2} is the standard method for making the worst group better. It draws
+  \textbf{group-balanced batches} and upweights whichever group has the highest \emph{training} loss.
+  It needs group labels, so we asked whether \textbf{label-free speaker clusters} could stand in for accent labels.
 
   \vspace{0.4em}
-  DRO loses to ERM on \textbf{every seed}, and \textbf{true labels $\approx$ clusters $\approx$ random}.
+  \textbf{Research question:} \emph{When does Group DRO close accent gaps in fine-tuned Whisper, and why doesn't it here?}
 }
 
-\block{\badge{5}Most of the cost is balanced sampling}{
-  % DRAFT
-  \begin{minipage}[c]{0.46\linewidth}
-    \includegraphics[width=\linewidth]{p_cost.pdf}
+\block{Setup}{
+  \raggedright
+  \begin{itemize}
+    \item \textbf{Model:} Whisper-base (74M), fine-tuned; early stopping on validation loss
+    \item \textbf{EdAcc} \cit{3}: conversational, mostly non-native English; 10 first-language groups;
+          86 / 18 / 18 speakers (train / val / test), \textbf{5--14} training speakers per group
+    \item \textbf{Common Voice} \cit{4}: read speech, 14 English varieties; up to \textbf{120} training speakers
+          per group, plus a 9-per-group control with the same total audio; 280 test speakers
+    \item \textbf{Compared:} ERM (plain fine-tuning), ERM with balanced batches, Group DRO with
+          true labels, clusters, or random groups
+    \item \textbf{Measured:} per-group WER on unseen speakers; 3 seeds; 95\% speaker-bootstrap intervals
+  \end{itemize}
+}
+
+\block{Clusters find voice, not accent}{
+  \fig{fig10_label_free.png}
+  \begin{itemize}
+    \item k-means on ECAPA speaker embeddings \cit{5} matches accent at ARI \hl{0.04} and splits by \textbf{sex} instead;
+          Whisper's own encoder does no better (0.01--0.08)
+    \item Accent \emph{is} there: a linear probe on Whisper's middle layers gets \hl{56\%} on unseen speakers
+          (chance 17\%), but it is a minor direction next to voice and sex
+  \end{itemize}
+}
+
+\block{Common Voice: every group gets worse}{
+  \begin{minipage}[c]{0.55\linewidth}
+    \includegraphics[width=\linewidth]{fig8_cv_leveling_down.png}
   \end{minipage}\hfill
-  \begin{minipage}[c]{0.5\linewidth}
+  \begin{minipage}[c]{0.42\linewidth}
     \raggedright
-    Group DRO samples every group equally, so small groups' few recordings get \textbf{replayed over and over}.
-
-    \vspace{0.6em}
-    Balanced batches alone cost \hl{+0.6}: that's why every grouping, even random, lands in the same place.
+    DRO raises WER in \textbf{all 14 groups} (+0.6 overall). The gap narrows only because easy groups
+    get worse faster (New Zealand +1.0, Hong Kong +0.2): \hl{leveling down}, not fairness.
   \end{minipage}
 }
 
-\block{\badge{6}No fix rescues it\quad{\large\mdseries\color{mute}overall WER vs ERM, seed 0}}{
-  % DRAFT -- seed 0, overall WER vs its ERM baseline
-  \raggedright
-  \chip{any stopping point}{worse}\hspace{0.25em}
-  \chip{$\eta$ = 0.001 / 0.1}{+1.4 / +3.7}\hspace{0.25em}
-  \chip{group adjustment}{+1.5}\\[0.4em]
-  \chip{SpecAugment \verify{Park19}}{+1.4}\hspace{0.25em}
-  \chip{held-out-speaker weights}{+0.3 to +0.9}
+% ===================================================== COLUMN 2: result, rescue attempts, balanced sampling
+\column{0.355}
+
+\block{Result: Group DRO never helps}{
+  \fig{fig1_main_result.png}
+  \begin{itemize}
+    \item Every DRO variant is \hl{worse than ERM} overall on \textbf{every seed}
+          (true labels: +1.6, +0.6, +0.7 WER; all 95\% intervals above 0). That is about 340 more wrong words
+          out of 34,106: a sixth of what fine-tuning gained over zero-shot.
+    \item \textbf{True labels = clusters = random groups.} Knowing the real accent groups gives DRO nothing.
+  \end{itemize}
 }
 
-% ===================================================== COLUMN 3: why it misaims, accent is minor, takeaways
-\column{0.32}
-
-\block{\badge{7}The weights aim at the wrong groups}{
-  % DRAFT
-  \includegraphics[width=\linewidth]{p_misaim.pdf}
-  \fignote{EdAcc, one dot per accent group; the two hardest groups in gold.}
+\block{It isn't the setup}{
+  \centering
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Possible excuse} & \textbf{What we tried (seed 0)} & \textbf{DRO $-$ ERM, overall} \\
+    \midrule
+    Stopped at the wrong time & test WER at every saved checkpoint & worse at \emph{every} step \\
+    Wrong step size $\eta$ & $\eta = 0.001$ and $0.1$ (default 0.01) & +1.4 and \hl{+3.7} \\
+    Needs the small-group fix \cit{2} & group adjustment, $C = 5$ & +1.5 \\
+    Needs regularization & SpecAugment \cit{6} (vs ERM + SpecAugment) & +1.4 \\
+    Wrong training signal & weights from held-out speakers & +0.3 to +0.9 \\
+    Too few distinct voices & 3 vs all speakers, same audio & +0.7 vs +0.6 \\
+    \bottomrule
+  \end{tabular}
 
   \vspace{0.4em}
-  DRO steers by \emph{training} loss, which tracks how many speakers a group has. With so few speakers, no small sample can tell which accents are really hard.
+  \raggedright DRO's validation loss is \emph{higher} than ERM's in 9, 9 and 10 of 10 groups:
+  it misses even its own objective on new speakers.
 }
 
-\block{\badge{8}On Common Voice, every group got worse}{
-  % DRAFT
-
-  \vspace{0.6em}
-  \includegraphics[width=\linewidth]{p_cv_leveling_down.pdf}
-  \fignote{The gap narrows slightly only because easy groups get worse faster: leveling down, not fairness.}
+\block{Most of the cost is balanced sampling}{
+  \begin{minipage}[c]{0.65\linewidth}
+    \includegraphics[width=\linewidth]{fig4_cost_decomposition.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.32\linewidth}
+    \raggedright
+    \begin{itemize}
+      \item ERM with DRO's balanced batches, no reweighting: \hl{+0.6, +0.7, +0.6}
+      \item DRO's reweighting on top: +1.0, $-$0.1, +0.1
+      \item Small groups' few recordings get replayed over and over
+    \end{itemize}
+  \end{minipage}
 }
 
-\colorlet{blockbodybgcolor}{goldtint}
-\colorlet{blocktitlebgcolor}{goldtint}
 \block{Takeaways}{
-  % DRAFT
-  \begin{enumerate}[leftmargin=1.3em, label=\textbf{\color{jmu}\arabic*.}]
-    \item Group DRO, with or without accent labels, was reliably \textbf{worse} than plain fine-tuning.
-    \item Its balanced sampling costs the most; its weights follow group size, not accent.
-    \item A narrower gap can hide \textbf{leveling down}: check every group.
+  \raggedright
+  \begin{enumerate}
+    \item Group DRO, with or without accent labels, is reliably \textbf{worse} than plain fine-tuning here.
+    \item Most of the cost is balanced sampling; the weights follow group size, not accent difficulty.
+    \item A narrower gap can hide \textbf{leveling down}: always check every group.
   \end{enumerate}
 }
-\colorlet{blockbodybgcolor}{white}
-\colorlet{blocktitlebgcolor}{white}
+
+% ===================================================== COLUMN 3: why it misaims, accent is minor, takeaways, limitations
+\column{0.35}
+
+\block{Why the weights aim at the wrong groups}{
+  \fig{fig5_why_it_misaims.png}
+  \begin{itemize}
+    \item Training loss tracks \textbf{group size} (Spearman \hl{+0.97}), and DRO follows training loss (+0.73),
+          not real difficulty (+0.25, n.s.); the hardest group gets weight 0.05
+    \item With 1--3 speakers per group, three disjoint sets of unseen speakers disagree on which groups are
+          hardest (Spearman 0.37--0.62): any small sample ranks \emph{individuals}, not accents
+    \item Putting 85\% of the weight on one group made \emph{that group} worse too (29.4 $\rightarrow$ 34.7 WER)
+  \end{itemize}
+}
+
+\block{Accent is a minor factor}{
+  \begin{minipage}[c]{0.5\linewidth}
+    \includegraphics[width=\linewidth]{fig9_accent_vs_sex.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.46\linewidth}
+    \raggedright
+    On Common Voice, accent group explains only \hl{17--18\%} of the differences in per-speaker WER
+    (sex 3--4\%, chance 5\%). The rest is individual: voice, microphone, speaking style.
+  \end{minipage}
+}
+
+\block{Limitations \& future work}{
+  \raggedright
+  \begin{minipage}[t]{0.48\linewidth}
+    \raggedright
+    \textbf{Limitations}
+    \begin{itemize}
+      \item EdAcc has 18 test speakers; its worst group is one person
+      \item Most fixes were tested on one seed
+      \item Common Voice seeds share one speaker split; its groups are English varieties, not first languages
+      \item Whisper-base and one learning rate only
+    \end{itemize}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \raggedright
+    \textbf{Next steps}
+    \begin{itemize}
+      \item Datasets with many speakers per accent \emph{and} room to improve
+      \item Groups defined by error, not accent
+      \item A few accent labels plus Whisper's middle layers
+      \item Larger Whisper models
+    \end{itemize}
+  \end{minipage}
+}
 
 \block{}{
-  % References: only Sagawa20 and Radford23 are verified (report_checkpoint/refs.bib).
-  \footnotesize\color{mute}
-  [Sagawa20] Sagawa, Koh, Hashimoto \& Liang. Distributionally Robust Neural Networks for Group Shifts. \emph{ICLR} 2020.
-  [Radford23] Radford et al. Robust Speech Recognition via Large-Scale Weak Supervision. \emph{ICML} 2023.
-  \textcolor{red}{TODO (verify first): EdAcc, Common Voice, SpecAugment, ECAPA-TDNN.}
+  \begin{minipage}[c]{0.75\linewidth}
+    \small\raggedright
+    \textbf{References}\par
+    {[1]} Radford, Kim, Xu, Brockman, McLeavey \& Sutskever. Robust Speech Recognition via Large-Scale Weak Supervision. \emph{ICML} 2023.\par
+    {[2]} Sagawa, Koh, Hashimoto \& Liang. Distributionally Robust Neural Networks for Group Shifts. \emph{ICLR} 2020.\par
+    {[3]} Sanabria, Bogoychev, Markl, Carmantini, Klejch \& Bell. The Edinburgh International Accents of English Corpus. \emph{ICASSP} 2023.\par
+    {[4]} Ardila et al. Common Voice: A Massively-Multilingual Speech Corpus. \emph{LREC} 2020.\par
+    {[5]} Desplanques, Thienpondt \& Demuynck. ECAPA-TDNN. \emph{Interspeech} 2020.\par
+    {[6]} Park et al. SpecAugment: A Simple Data Augmentation Method for ASR. \emph{Interspeech} 2019.
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.21\linewidth}
+    \centering
+    \qrcode[height=2.4in]{https://github.com/aiden-aquino/accent-asr-group-dro}\\[0.15em]
+    {\small code \& results}
+  \end{minipage}
 }
 
 \end{columns}
