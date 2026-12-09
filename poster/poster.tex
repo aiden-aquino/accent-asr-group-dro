@@ -61,7 +61,7 @@
 
 \begin{columns}
 
-% ===================================================== COLUMN 1: question, setup, label-free groups, Common Voice
+% ===================================================== COLUMN 1: question, setup, headline result, Common Voice
 \column{0.295}
 
 \block{The question}{
@@ -92,30 +92,6 @@
   \end{itemize}
 }
 
-\block{Clusters find voice, not accent}{
-  \fig{fig10_label_free.png}
-  \begin{itemize}
-    \item k-means on ECAPA speaker embeddings \cit{5} matches accent at ARI \hl{0.04} and splits by \textbf{sex} instead;
-          Whisper's own encoder does no better (0.01--0.08)
-    \item Accent \emph{is} there: a linear probe on Whisper's middle layers gets \hl{56\%} on unseen speakers
-          (chance 17\%), but it is a minor direction next to voice and sex
-  \end{itemize}
-}
-
-\block{Common Voice: every group gets worse}{
-  \begin{minipage}[c]{0.55\linewidth}
-    \includegraphics[width=\linewidth]{fig8_cv_leveling_down.png}
-  \end{minipage}\hfill
-  \begin{minipage}[c]{0.42\linewidth}
-    \raggedright
-    DRO raises WER in \textbf{all 14 groups} (+0.6 overall). The gap narrows only because easy groups
-    get worse faster (New Zealand +1.0, Hong Kong +0.2): \hl{leveling down}, not fairness.
-  \end{minipage}
-}
-
-% ===================================================== COLUMN 2: result, rescue attempts, balanced sampling
-\column{0.355}
-
 \block{Result: Group DRO never helps}{
   \fig{fig1_main_result.png}
   \begin{itemize}
@@ -126,9 +102,24 @@
   \end{itemize}
 }
 
+\block{Same on Common Voice: every group gets worse}{
+  \begin{minipage}[c]{0.55\linewidth}
+    \includegraphics[width=\linewidth]{fig8_cv_leveling_down.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.42\linewidth}
+    \raggedright
+    DRO raises WER in \textbf{all 14 groups} (+0.6 overall). The gap narrows only because easy groups
+    get worse faster (New Zealand +1.0, Hong Kong +0.2): \hl{leveling down}, not fairness.
+  \end{minipage}
+}
+
+% ===================================================== COLUMN 2: not the setup, cost of balanced sampling, why the weights misaim
+\column{0.355}
+
 \block{It isn't the setup}{
   \centering
   \setlength{\tabcolsep}{2.5pt}
+  \renewcommand{\arraystretch}{1.6}
   \begin{tabular}{@{}lll@{}}
     \toprule
     \textbf{Possible excuse} & \textbf{What we tried (seed 0)} & \textbf{DRO $-$ ERM, overall} \\
@@ -148,10 +139,10 @@
 }
 
 \block{Most of the cost is balanced sampling}{
-  \begin{minipage}[c]{0.65\linewidth}
+  \begin{minipage}[c]{0.74\linewidth}
     \includegraphics[width=\linewidth]{fig4_cost_decomposition.png}
   \end{minipage}\hfill
-  \begin{minipage}[c]{0.32\linewidth}
+  \begin{minipage}[c]{0.24\linewidth}
     \raggedright
     \begin{itemize}
       \item ERM with DRO's balanced batches, no reweighting: \hl{+0.6, +0.7, +0.6}
@@ -160,18 +151,6 @@
     \end{itemize}
   \end{minipage}
 }
-
-\block{Takeaways}{
-  \raggedright
-  \begin{enumerate}
-    \item Group DRO, with or without accent labels, is reliably \textbf{worse} than plain fine-tuning here.
-    \item Most of the cost is balanced sampling; the weights follow group size, not accent difficulty.
-    \item A narrower gap can hide \textbf{leveling down}: always check every group.
-  \end{enumerate}
-}
-
-% ===================================================== COLUMN 3: why it misaims, accent is minor, takeaways, limitations
-\column{0.35}
 
 \block{Why the weights aim at the wrong groups}{
   \fig{fig5_why_it_misaims.png}
@@ -184,15 +163,37 @@
   \end{itemize}
 }
 
+% ===================================================== COLUMN 3: accent is a weak signal, takeaways, limitations, references
+\column{0.35}
+
+\block{Clusters find voice, not accent}{
+  \par\vspace{0.2em}{\centering\includegraphics[width=0.88\linewidth]{fig10_label_free.png}\par}\vspace{0.3em}\raggedright
+  \begin{itemize}
+    \item k-means on ECAPA speaker embeddings \cit{5} matches accent at ARI \hl{0.04} and splits by \textbf{sex} instead;
+          Whisper's own encoder does no better (0.01--0.08)
+    \item Accent \emph{is} there: a linear probe on Whisper's middle layers gets \hl{56\%} on unseen speakers
+          (chance 17\%), but it is a minor direction next to voice and sex
+  \end{itemize}
+}
+
 \block{Accent is a minor factor}{
-  \begin{minipage}[c]{0.5\linewidth}
+  \begin{minipage}[c]{0.42\linewidth}
     \includegraphics[width=\linewidth]{fig9_accent_vs_sex.png}
   \end{minipage}\hfill
-  \begin{minipage}[c]{0.46\linewidth}
+  \begin{minipage}[c]{0.54\linewidth}
     \raggedright
     On Common Voice, accent group explains only \hl{17--18\%} of the differences in per-speaker WER
     (sex 3--4\%, chance 5\%). The rest is individual: voice, microphone, speaking style.
   \end{minipage}
+}
+
+\block{Takeaways}{
+  \raggedright
+  \begin{enumerate}
+    \item Group DRO, with or without accent labels, is reliably \textbf{worse} than plain fine-tuning here.
+    \item Most of the cost is balanced sampling; the weights follow group size, not accent difficulty.
+    \item A narrower gap can hide \textbf{leveling down}: always check every group.
+  \end{enumerate}
 }
 
 \block{Limitations \& future work}{
