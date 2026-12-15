@@ -6,7 +6,7 @@
 #        cap60 = all 86 train speakers, at most 60 utterances each (~4.8k utts)
 #   3. DRO-true seed 0 trained for 2000 steps with a checkpoint at every eval,
 #      each evaluated on test (does any stopping point beat ERM?)
-param([string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe")
+param([string]$Python = "python")
 
 New-Item -ItemType Directory -Force logs | Out-Null
 function New-Run($name, [string[]]$a) { @{name = $name; args = $a} }

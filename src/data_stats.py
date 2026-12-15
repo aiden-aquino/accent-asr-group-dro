@@ -2,17 +2,16 @@
 
 Two sources are supported:
 
-  l2arctic  Local copy of L2-ARCTIC v5.0 (request it at
-            https://psi.engr.tamu.edu/l2-arctic-corpus/ and unzip it).
-            Expected layout: <data-dir>/<SPEAKER>/wav/*.wav and
-            <data-dir>/<SPEAKER>/transcript/*.txt
   edacc     EdAcc (Edinburgh International Accents of English Corpus),
             streamed from Hugging Face. Only the first --max-rows rows
-            are read, so nothing large gets downloaded.
+            are read, so nothing large gets downloaded. (Default.)
+  l2arctic  Local copy of L2-ARCTIC v5.0, our original backup dataset
+            (not used in the final project). Expected layout:
+            <data-dir>/<SPEAKER>/wav/*.wav and <data-dir>/<SPEAKER>/transcript/*.txt
 
 Examples:
+  python src/data_stats.py --max-rows 2000
   python src/data_stats.py --source l2arctic --data-dir data/l2arctic
-  python src/data_stats.py --source edacc --max-rows 2000
 """
 
 import argparse
@@ -131,7 +130,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", choices=["l2arctic", "edacc"],
-                    default="l2arctic")
+                    default="edacc")
     ap.add_argument("--data-dir", default="data/l2arctic",
                     help="unzipped L2-ARCTIC folder (l2arctic only)")
     ap.add_argument("--max-rows", type=int, default=2000,

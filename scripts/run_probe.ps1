@@ -5,7 +5,7 @@
 #   4. Whisper-encoder clustering (src/cluster_whisper.py)
 # Never starts a job while another train/evaluate/cluster python process is alive.
 # Log: logs/probe_queue.log
-param([string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe")
+param([string]$Python = "python")
 
 function Get-GpuJobs {
     @(Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" |

@@ -2,7 +2,7 @@
 # plus the extra Common Voice seeds, in priority order. One run at a time:
 # train, then test eval. A run already evaluated (outputs/<run>_test.json) is skipped.
 # Old natural-sampling DRO results are kept in outputs/dro_natural_sampling/.
-param([string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe")
+param([string]$Python = "python")
 
 New-Item -ItemType Directory -Force logs | Out-Null
 $ecl = "metadata/groups_cluster_nosex.json"

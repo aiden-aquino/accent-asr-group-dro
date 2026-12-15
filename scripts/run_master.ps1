@@ -3,7 +3,7 @@
 # an interruption costs only the least important runs. Train, then test eval; a run
 # already evaluated (outputs/<run>_test.json) is skipped, so rerunning resumes.
 # Replaces run_dro_fix.ps1 / run_why.ps1 for this stage. Log: logs/master_queue.log
-param([string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe")
+param([string]$Python = "python")
 
 New-Item -ItemType Directory -Force logs | Out-Null
 $ecl = "metadata/groups_cluster_nosex.json"

@@ -7,7 +7,7 @@
 #   4. Common Voice seed 2, many vs. few speakers (via run_cv.ps1)
 # Dropped: frozen-encoder runs (memorization hypothesis already rejected).
 # A run already evaluated (outputs/<run>_test.json) is skipped. Log: logs/day_queue.log
-param([string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe")
+param([string]$Python = "python")
 
 $ecl = "metadata/groups_cluster_nosex.json"
 $dro = @("--method", "dro", "--groups", "true")
@@ -37,5 +37,5 @@ foreach ($r in $runs) {
 }
 
 # 4. Common Voice seed 2
-& .\run_cv.ps1 -Seeds 2 -Only erm, dro_true, erm_few, dro_true_few -Python $Python
+& .\scripts\run_cv.ps1 -Seeds 2 -Only erm, dro_true, erm_few, dro_true_few -Python $Python
 Write-Host "$(Get-Date -Format HH:mm) done"

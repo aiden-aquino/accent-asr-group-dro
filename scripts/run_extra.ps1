@@ -5,7 +5,7 @@
 # Never starts a training run after the cutoff (07:00 next morning) or while another
 # train/evaluate/cluster python process is alive. Finished runs are skipped, so a
 # rerun resumes. Log: logs/extra_queue.log
-param([string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe",
+param([string]$Python = "python",
       [int]$CutoffHour = 7)
 
 $cutoff = (Get-Date).Date.AddDays(1).AddHours($CutoffHour)
@@ -41,7 +41,7 @@ foreach ($c in "erm", "dro_true", "erm_few", "dro_true_few") {
     if (Test-Path "outputs/${n}_test.json") { Write-Host "skip $n (already evaluated)"; continue }
     if (Test-Cutoff $n) { continue }
     Wait-NoGpuJob
-    & .\run_cv.ps1 -Seeds 2 -Only $c -Python $Python
+    & .\scripts\run_cv.ps1 -Seeds 2 -Only $c -Python $Python
 }
 
 # 3. EdAcc frozen encoder

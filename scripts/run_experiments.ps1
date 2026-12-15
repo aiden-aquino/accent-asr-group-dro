@@ -1,9 +1,9 @@
 # Train + evaluate all four conditions for each seed, one run at a time.
-# Usage (from the repo root):  .\run_experiments.ps1            # seeds 0 1 2
-#                              .\run_experiments.ps1 -Seeds 0   # one seed
+# Usage (from the repo root):  .\scripts\run_experiments.ps1            # seeds 0 1 2
+#                              .\scripts\run_experiments.ps1 -Seeds 0   # one seed
 # Logs go to logs/<run>.log; a run already evaluated (outputs/<run>_test.json) is skipped.
 param([int[]]$Seeds = @(0, 1, 2),
-      [string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe")
+      [string]$Python = "python")
 
 New-Item -ItemType Directory -Force logs | Out-Null
 foreach ($s in $Seeds) {

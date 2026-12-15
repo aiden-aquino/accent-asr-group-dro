@@ -16,9 +16,9 @@ __pycache__/
 docs/*.pdf
 
 # LaTeX build outputs and copied figures
-report_checkpoint/*.pdf
-report_checkpoint/figures/
 poster/*.pdf
+!poster/poster.pdf
+poster/build/
 *.aux
 *.log
 *.bbl

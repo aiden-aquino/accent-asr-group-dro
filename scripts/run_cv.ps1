@@ -1,14 +1,14 @@
 # Common Voice runs, one at a time: zero-shot, clustering, then train + test eval.
 # Prerequisites: src/cv_metadata.py, src/cv_split.py, src/cv_extract.py clips.
-# Usage (from the repo root):  .\run_cv.ps1            # seed 0
-#                              .\run_cv.ps1 -Seeds 0,1
+# Usage (from the repo root):  .\scripts\run_cv.ps1            # seed 0
+#                              .\scripts\run_cv.ps1 -Seeds 0,1
 # Logs go to logs/<run>.log; a run already evaluated (outputs/<run>_test.json) is skipped.
-#                              .\run_cv.ps1 -Seeds 1,2 -Only erm,dro_true,erm_few,dro_true_few
-#                              .\run_cv.ps1 -Only none -Adj 5,10   # group-adjustment runs only
+#                              .\scripts\run_cv.ps1 -Seeds 1,2 -Only erm,dro_true,erm_few,dro_true_few
+#                              .\scripts\run_cv.ps1 -Only none -Adj 5,10   # group-adjustment runs only
 param([int[]]$Seeds = @(0),
       [string[]]$Only = @(),   # condition names without the cv_ prefix and seed; empty = all
       [int[]]$Adj = @(),       # extra DRO-true runs with group adjustment C (--dro-adj)
-      [string]$Python = "C:\Users\aaqui\miniconda3\envs\env445\python.exe")
+      [string]$Python = "python")
 
 New-Item -ItemType Directory -Force logs | Out-Null
 $meta = "data/cv/metadata"
